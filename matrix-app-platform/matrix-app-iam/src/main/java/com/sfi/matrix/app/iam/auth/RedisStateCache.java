@@ -11,7 +11,7 @@ import java.util.Map;
 /**
  * Redis 版登录 state 缓存：conflux {@link StateCache} SPI 的分布式实现。
  *
- * <p>conflux 默认 {@code InMemoryStateCache} 仅单机可用；本实现借 scaffold 已有的
+ * <p>conflux 默认 {@code InMemoryStateCache} 仅单机可用；本实现借 matrix 已有的
  * {@link RedisOps} 把 state 落到 Redis，集群多实例共享。{@code loadAndRemove}
  * 用 {@code getAndDelete} 原子指令取出即删，天然防重放（避免 get+delete 两步之间的并发重放窗口）。</p>
  *

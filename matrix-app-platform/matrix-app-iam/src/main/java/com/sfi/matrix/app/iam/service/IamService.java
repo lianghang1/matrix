@@ -29,9 +29,9 @@ import java.util.stream.Collectors;
  * <p>登录分两步：① 校验密码后列出该账号可登录的租户；② 选定租户后按该租户组装
  * roles/permissions 写进 LoginUser。切换租户复用第②步。权限统一由 {@link #resolveMenuIds}
  * 推导：内置超管（PLATFORM_ADMIN/TENANT_ADMIN）按 scope/套餐动态取菜单、不落库；
- * 普通角色取 sys_role_menu 再按租户类型裁剪。会话存取、租户过滤、权限拦截由 scaffold 承担。</p>
+ * 普通角色取 sys_role_menu 再按租户类型裁剪。会话存取、租户过滤、权限拦截由 matrix 承担。</p>
  *
- * <p>注意：登录/切租户发生在无登录态阶段，scaffold 的租户 @Filter 不生效，
+ * <p>注意：登录/切租户发生在无登录态阶段，matrix 的租户 @Filter 不生效，
  * 因此本类所有按租户的查询都<b>显式带 tenantId 条件</b>，不依赖过滤器。</p>
  *
  * @author lianghang

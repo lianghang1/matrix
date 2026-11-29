@@ -57,7 +57,7 @@ matrix-boot:
   web:
     access-log:
       enabled: true
-    # 前后端分离部署必须配置 allowed-origins，否则浏览器跨域请求被拦（scaffold 默认关闭 CORS）
+    # 前后端分离部署必须配置 allowed-origins，否则浏览器跨域请求被拦（matrix 默认关闭 CORS）
     cors:
       allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:8080}
       allowed-methods: GET,POST

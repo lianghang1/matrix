@@ -16,7 +16,7 @@
 
 - **禁止混用**：通路①不得调 `QueryUtilsX` / `QueryFilterX`；通路②③不得用 `@SearchBean` / 原生 `op` 协议；三种注解（`@SearchBean` / `@Column` / `@TableX`）不得出现在同一个类上。
 - 禁止 JPA `findAll()` / `JpaRepository` 派生查询直接返回列表；禁止 service 手写拼 SQL 检索；禁止 controller 一长串 `@RequestParam` 堆查询条件。
-- 通路②的结果类**必须是 JPA 实体**：`ScaffoldMetaResolver` 对非 `@TableX` 类走 `synthesizeEntity()`，按 `@Table` / `@Column` 合成元数据，普通 POJO 不适用。
+- 通路②的结果类**必须是 JPA 实体**：`MatrixMetaResolver` 对非 `@TableX` 类走 `synthesizeEntity()`，按 `@Table` / `@Column` 合成元数据，普通 POJO 不适用。
 - 原生 SQL 仅兜底：用 `QueryUtilsX.doNativeQuery(...)`，必须 `?` 占位传参，禁止字符串拼接。
 
 ### 1.2 参数来源（统一）
@@ -54,12 +54,12 @@ query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterc
 
 ## 3. 认证与 Spring Security 边界
 
-- scaffold 只用 Spring Security 做**授权边界**：`SecurityFilterChain` + `anyRequest().authenticated()` 兜底、`@Anonymous` → permitAll、`TokenAuthenticationFilter` → `SecurityContextHolder`、`BCryptPasswordEncoder`、401/403 统一 JSON。
+- matrix 只用 Spring Security 做**授权边界**：`SecurityFilterChain` + `anyRequest().authenticated()` 兜底、`@Anonymous` → permitAll、`TokenAuthenticationFilter` → `SecurityContextHolder`、`BCryptPasswordEncoder`、401/403 统一 JSON。
 
 ### 3.1 授权：URL 拦截（强制，不用注解）
 
 - **授权按 URL + HTTP 方法裁决，禁止在 controller 方法上贴权限注解**（旧的 `@RequirePermission`/`PermissionInterceptor` 已移除）。
-- scaffold 提供 `UrlPermissionProvider` 契约与 `UrlPermissionInterceptor`（Spring `AntPathMatcher`，支持 `?`/`*`/`**`，多条命中取最具体）。业务实现 Provider 提供「URL 模式 → 权限点」规则：`@Anonymous` 与 `permit-urls` 白名单短路放行、命中规则则 any-of 校验无权 403、**无规则命中**由开关决定（见下）。
+- matrix 提供 `UrlPermissionProvider` 契约与 `UrlPermissionInterceptor`（Spring `AntPathMatcher`，支持 `?`/`*`/`**`，多条命中取最具体）。业务实现 Provider 提供「URL 模式 → 权限点」规则：`@Anonymous` 与 `permit-urls` 白名单短路放行、命中规则则 any-of 校验无权 403、**无规则命中**由开关决定（见下）。
 - **`matrix-boot.security.url-permission-strict` 开关**（默认 `false`）：`false`（本地开发）= 未命中规则的 URL 放行，等价于隐式「登录即可」，不必给每个接口配 pattern；`true`（生产，**必须打开**）= 未命中规则的 URL 一律 403，强制每个受控端点补齐 pattern，fail-closed。matrix 用 `URL_PERMISSION_STRICT` 环境变量注入，生产配置显式设为 `true`。无论取值，`@Anonymous` 与 `permit-urls` 始终放行，命中规则正常鉴权。
 - matrix 侧 `MenuUrlPermissionProvider` 从 `sys_menu.api_pattern` 加载规则：多个模式逗号分隔，可带 `METHOD:` 前缀区分读写（如 `GET:/api/dict/**,POST:/api/dict/**` 分别落到 list/save 权限点）。**改权限=改菜单表数据，不发版。**
 - 平台菜单由 `PlatformInitializer.seedPlatformMenus` 幂等播种 api_pattern；新增受控端点必须同步补一条菜单 URL 规则——**严格模式下漏配会直接 403**，非严格模式下会「登录即可访问」形成权限缺口。

@@ -13,7 +13,7 @@ import java.util.Map;
 
 /**
  * Conflux 身份核验适配器：把 matrix 登录骨架转交的凭证交给 conflux {@link AuthGateway} 换身份，
- * 并把 conflux 的统一身份 {@link AuthUser} 转成 scaffold 的 {@link ExternalIdentity}。
+ * 并把 conflux 的统一身份 {@link AuthUser} 转成 matrix 的 {@link ExternalIdentity}。
  *
  * <p><b>职责边界</b>：授权跳转、回调、state 校验、票据验签全部在 conflux 门面内部闭环；
  * 本类只做两件事——把凭证原样转交 conflux、把结果翻译成骨架认识的身份对象。
@@ -42,7 +42,7 @@ public class ConfluxIdentityResolver {
      *
      * @param provider    登录源标识（同时作为缺省 channelCode / configId）
      * @param credentials 登录骨架转交的凭证（原样转交 conflux）
-     * @return scaffold 统一外部身份
+     * @return matrix 统一外部身份
      */
     public ExternalIdentity resolve(String provider, Map<String, String> credentials) {
         String configId = firstNonBlank(credentials.get("configId"), provider);

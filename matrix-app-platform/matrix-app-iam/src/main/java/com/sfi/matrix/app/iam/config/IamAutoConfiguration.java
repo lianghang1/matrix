@@ -17,8 +17,8 @@ import org.springframework.context.annotation.Bean;
 public class IamAutoConfiguration {
 
     /**
-     * scaffold 只提供 PasswordPolicyValidator 类、未自动装配，业务侧补一个 Bean。
-     * 密码强度规则仍由 scaffold 的 SecurityProperties.password-policy 驱动。
+     * matrix 只提供 PasswordPolicyValidator 类、未自动装配，业务侧补一个 Bean。
+     * 密码强度规则仍由 matrix 的 SecurityProperties.password-policy 驱动。
      */
     @Bean
     @ConditionalOnMissingBean(PasswordPolicyValidator.class)

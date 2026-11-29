@@ -83,7 +83,7 @@ public class AuthController {
     }
 
     /**
-     * 登录防刷前置校验（全部走 scaffold 组件）：账号锁定 → IP 封锁 → 按需验证码。
+     * 登录防刷前置校验（全部走 matrix 组件）：账号锁定 → IP 封锁 → 按需验证码。
      * 账密方式才做账号维度锁定；社交方式以 IP 维度为准。
      */
     private void guardBeforeLogin(String username, String ip, String captchaId, String captchaCode) {
