@@ -72,7 +72,9 @@ query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterc
 ## 4. 分层与模块边界
 
 - 能力下沉：可复用的通用能力放 `matrix-boot`，matrix 只写业务实现与 SPI 实现。
-- **common 与 starter 的判定（强制）**：`matrix-boot-common` 只放「零 Spring 运行期依赖、任何模块 new 一下就能用」的东西（`R`/`PageResult`/`BizException`/`StringUtils`/纯算法）。凡需要 `@Autowired`、Spring 容器、注解驱动序列化（Jackson）、AOP 的，一律进 starter，不得塞 common。仅当某注解被 2 个以上 starter 消费且无法反向依赖时，才把**无 Spring 依赖的纯契约**（接口/枚举/数据模型）下沉 common，实现与切面仍留使用方。
+- **common 与 starter 的判定（强制）**：`matrix-boot-common` 放「零 Spring 运行期依赖、任何模块 new 一下就能用」的东西（`R`/`PageResult`/`BizException`/`StringUtils`/纯算法）。凡需要 `@Autowired`、Spring 容器、注解驱动序列化（Jackson）、AOP 的**能力组件**，一律进 starter，不得塞 common。
+  - **例外——静态 Bridge**：被多个 starter 共用的 Spring 基础设施（`SpringContextHolder`/`SpringExpressionUtils`/`EventOps` + 注册它们的 `CommonAutoConfiguration`）留在 common。它们依赖 Spring API，但自身是被全局共用的静态逃生门，下移到任一 starter 都会造成反向依赖。判定标准：**被 2 个以上 starter 依赖的 Spring 基础设施留 common；仅单一 starter 使用的能力组件进该 starter**。
+  - 注解被 2 个以上 starter 消费且无法反向依赖时，只把**无 Spring 依赖的纯契约**（接口/枚举/数据模型）下沉 common，实现与切面仍留使用方。
 - **注解 / 切面 / 序列化器同模块内聚（强制）**：三者必须放同一个 starter 的 `annotation/`、`aspect/`、`serializer/` 包；禁止注解在 common、切面在 starter 的跨模块拆分（数据范围等纯契约下沉属上述例外）。
 - **模块粒度（强制）**：主代码 ≤ 5 类且无自动装配逻辑的，不单独立 starter——纯工具类降级为与 common 平级的顶层模块（如 `matrix-boot-http`），纯资源（如 logback 模板）并入父模块或宿主。starter 只承载必须依赖 Spring 容器的能力（自动装配 / AOP / 监听器 / Bean 替换）。共享的无 Spring 依赖契约放 common。
 - 建表统一 Liquibase，JPA 实体只保留 `@Column(name=...)`，不写 `nullable` / `length`。
