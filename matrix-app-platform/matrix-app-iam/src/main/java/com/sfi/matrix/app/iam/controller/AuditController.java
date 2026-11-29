@@ -1,11 +1,13 @@
 package com.sfi.matrix.app.iam.controller;
 
+import com.sfi.matrix.app.iam.constant.IamConstants;
 import com.sfi.matrix.app.iam.entity.SysLoginLog;
 import com.sfi.matrix.app.iam.entity.SysOperateLog;
 import com.sfi.matrix.boot.common.result.PageResult;
 import com.sfi.matrix.boot.common.result.R;
 import com.sfi.matrix.boot.common.util.PageParams;
 import com.sfi.matrix.boot.query.QueryUtilsX;
+import com.sfi.matrix.boot.starter.security.permission.RequirePerm;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -20,6 +22,7 @@ import javax.servlet.http.HttpServletRequest;
  *
  * @author lianghang
  */
+@RequirePerm(IamConstants.PERM_USER)
 @RestController
 @RequestMapping("/api/audit")
 public class AuditController {

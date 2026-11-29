@@ -1,5 +1,7 @@
 package com.sfi.matrix.app.cemetery.controller;
 
+import com.sfi.matrix.app.cemetery.CemeteryConstants;
+import com.sfi.matrix.boot.starter.security.permission.RequirePerm;
 import com.sfi.matrix.app.cemetery.dto.AreaMoveDto;
 import com.sfi.matrix.app.cemetery.dto.AreaSaveDto;
 import com.sfi.matrix.app.cemetery.entity.CemeteryArea;
@@ -23,6 +25,7 @@ import java.util.List;
  *
  * @author lianghang
  */
+@RequirePerm(CemeteryConstants.PERM_CEMETERY_READ)
 @RestController
 @RequestMapping("/api/cemetery/area")
 public class CemeteryAreaController
@@ -34,6 +37,7 @@ public class CemeteryAreaController
 
     @Override
     @OperateLog(module = "墓区管理", operation = "保存墓区")
+    @RequirePerm(CemeteryConstants.PERM_CEMETERY_WRITE)
     @PostMapping("/save")
     public R<CemeteryArea> save(@Valid @RequestBody AreaSaveDto dto) {
         return super.save(dto);
@@ -41,6 +45,7 @@ public class CemeteryAreaController
 
     @Override
     @OperateLog(module = "墓区管理", operation = "删除墓区")
+    @RequirePerm(CemeteryConstants.PERM_CEMETERY_WRITE)
     @PostMapping("/delete")
     public R<Void> delete(@Valid @RequestBody IdRequest req) {
         return super.delete(req);
@@ -54,6 +59,7 @@ public class CemeteryAreaController
 
     /** 移动墓区到新父节点（级联刷新子树 level/fullPath，防环）。 */
     @OperateLog(module = "墓区管理", operation = "移动墓区")
+    @RequirePerm(CemeteryConstants.PERM_CEMETERY_WRITE)
     @PostMapping("/move")
     public R<CemeteryArea> move(@Valid @RequestBody AreaMoveDto dto) {
         return R.ok(service.move(dto.getId(), dto.getNewParentId()));

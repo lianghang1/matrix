@@ -1,5 +1,7 @@
 package com.sfi.matrix.app.cemetery.controller;
 
+import com.sfi.matrix.app.cemetery.CemeteryConstants;
+import com.sfi.matrix.boot.starter.security.permission.RequirePerm;
 import com.sfi.matrix.app.cemetery.dto.TombInitDto;
 import com.sfi.matrix.app.cemetery.dto.TombSaveDto;
 import com.sfi.matrix.app.cemetery.entity.Tomb;
@@ -22,6 +24,7 @@ import java.util.List;
  *
  * @author lianghang
  */
+@RequirePerm(CemeteryConstants.PERM_CEMETERY_READ)
 @RestController
 @RequestMapping("/api/cemetery/tomb")
 public class TombController {
@@ -34,6 +37,7 @@ public class TombController {
 
     /** 初始化墓位：批量把空格位建成墓位，生成编号快照。 */
     @OperateLog(module = "墓位管理", operation = "初始化墓位")
+    @RequirePerm(CemeteryConstants.PERM_CEMETERY_WRITE)
     @PostMapping("/init")
     public R<Integer> init(@Valid @RequestBody TombInitDto dto) {
         return R.ok(tombService.initialize(dto.getCellIds(), dto.getHoles(), dto.getSalePrice()));
@@ -53,6 +57,7 @@ public class TombController {
 
     /** 修改墓位：仅穴位数与售价可改（编号/路径/状态快照不动）。 */
     @OperateLog(module = "墓位管理", operation = "修改墓位")
+    @RequirePerm(CemeteryConstants.PERM_CEMETERY_WRITE)
     @PostMapping("/save")
     public R<Tomb> save(@Valid @RequestBody TombSaveDto dto) {
         return R.ok(tombService.update(dto.getId(), dto.getHoles(), dto.getSalePrice()));
@@ -60,6 +65,7 @@ public class TombController {
 
     /** 删除墓位：仅初始化态可删，且回退来源格位为空闲。 */
     @OperateLog(module = "墓位管理", operation = "删除墓位")
+    @RequirePerm(CemeteryConstants.PERM_CEMETERY_WRITE)
     @PostMapping("/delete")
     public R<Void> delete(@Valid @RequestBody IdRequest req) {
         tombService.delete(req.getId());

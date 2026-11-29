@@ -1,11 +1,10 @@
 # 生产环境 profile：用 --spring.profiles.active=prod 激活。
 #
-# 安全基线：URL 权限严格模式强制开启——任何未命中菜单 api_pattern 的 Controller
-# 端点一律 403，避免漏配规则导致"登录即可访问"。平台层与公墓业务的所有受控端点
-# 均由各自的 *MenuInitializer 幂等播种了规则；登录等公开端点走 @Anonymous 短路，不受影响。
-#
-# 该值在 profile 中写死 true，优先级高于 application.yml 的环境变量默认值，
-# 生产无法靠漏配 URL_PERMISSION_STRICT 退回 fail-open。
+# 授权模型（迁移后）：业务授权以 controller 上的 @RequirePerm 权限标识注解为准
+# （全局生效，与路由无关）。URL 拦截器仅作过渡期双保险，严格模式保持 false——
+# 未命中 api_pattern 的端点由注解裁决，不再因漏配 URL 规则而误伤。
+# 待存量接口全部标注 @RequirePerm 并验证后，将移除 UrlPermissionInterceptor 及该开关。
+# 认证边界仍由 anyRequest().authenticated() + @Anonymous 白名单兜底。
 matrix-boot:
   security:
-    url-permission-strict: true
+    url-permission-strict: false

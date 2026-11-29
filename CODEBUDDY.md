@@ -56,13 +56,13 @@ query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterc
 
 - matrix 只用 Spring Security 做**授权边界**：`SecurityFilterChain` + `anyRequest().authenticated()` 兜底、`@Anonymous` → permitAll、`TokenAuthenticationFilter` → `SecurityContextHolder`、`BCryptPasswordEncoder`、401/403 统一 JSON。
 
-### 3.1 授权：URL 拦截（强制，不用注解）
+### 3.1 授权：方法注解为主，URL 拦截为过渡双保险
 
-- **授权按 URL + HTTP 方法裁决，禁止在 controller 方法上贴权限注解**（旧的 `@RequirePermission`/`PermissionInterceptor` 已移除）。
-- matrix 提供 `UrlPermissionProvider` 契约与 `UrlPermissionInterceptor`（Spring `AntPathMatcher`，支持 `?`/`*`/`**`，多条命中取最具体）。业务实现 Provider 提供「URL 模式 → 权限点」规则：`@Anonymous` 与 `permit-urls` 白名单短路放行、命中规则则 any-of 校验无权 403、**无规则命中**由开关决定（见下）。
-- **`matrix-boot.security.url-permission-strict` 开关**（默认 `false`）：`false`（本地开发）= 未命中规则的 URL 放行，等价于隐式「登录即可」，不必给每个接口配 pattern；`true`（生产，**必须打开**）= 未命中规则的 URL 一律 403，强制每个受控端点补齐 pattern，fail-closed。matrix 用 `URL_PERMISSION_STRICT` 环境变量注入，生产配置显式设为 `true`。无论取值，`@Anonymous` 与 `permit-urls` 始终放行，命中规则正常鉴权。
-- matrix 侧 `MenuUrlPermissionProvider` 从 `sys_menu.api_pattern` 加载规则：多个模式逗号分隔，可带 `METHOD:` 前缀区分读写（如 `GET:/api/dict/**,POST:/api/dict/**` 分别落到 list/save 权限点）。**改权限=改菜单表数据，不发版。**
-- 平台菜单由 `PlatformInitializer.seedPlatformMenus` 幂等播种 api_pattern；新增受控端点必须同步补一条菜单 URL 规则——**严格模式下漏配会直接 403**，非严格模式下会「登录即可访问」形成权限缺口。
+- **业务授权用 `@RequirePerm` 权限标识注解（强制）**，与芋道 / RuoYi 主流一致。URL 只做认证边界（`anyRequest().authenticated()`），不再承载业务授权。权限判断全局生效，与当前路由 / 菜单无关；同一权限点（如「选择用户列表」）可被多个业务界面复用，配一次即可。
+- `@RequirePerm` 在 `matrix-boot-starter-security`，注解与裁决拦截器同模块内聚。标注在 controller 类上（对整个类生效，含从 `BaseCrudController` 继承的方法）或方法上（覆盖类级）。`value` 多值默认 any-of，`mode=ALL` 为 all-of。`RequirePermInterceptor`（MVC HandlerInterceptor，不用 AOP）调用 `PermissionChecker.require/requireAll`，未登录 401、无权 403；`@Anonymous` 优先短路。**不用 AOP 切面**：避免全局 CGLIB 代理与 JDK 版本冲突，且只对 HTTP 接口生效、语义更准。
+- **权限标识配置在菜单 F 类型权限项**（`sys_menu.permission`），通过 `sys_role_menu` 分配给角色。F 是纯权限项，界面按钮与全局权限都用 F；挂在菜单树下只为授权界面展示，勾选不获得父菜单权限。前端用框架已有的 `v-access:code="'platform:user:list'"` 指令控制按钮显隐——它判断 `accessStore.accessCodes`（登录时 `/me` 返回的全局 permissions 集），与当前路由无关，无需另造 `v-permission`。
+- **URL 拦截为过渡期双保险**：`UrlPermissionInterceptor` + `MenuUrlPermissionProvider`（`sys_menu.api_pattern`）暂与注解并行，防止注解漏标。新增受控端点**以加 `@RequirePerm` 为准**，api_pattern 仅作为存量兼容。待全量接口标注并验证后关闭 `UrlPermissionInterceptor`，清理 api_pattern 字段与播种逻辑。
+- `matrix-boot.security.url-permission-strict` 开关（默认 `false`）：过渡期内保持 `false`（仅注解鉴权，URL 未命中放行）；待 URL 拦截下线后该开关一并移除。无论取值 `@Anonymous` 与 `permit-urls` 始终放行。
 - **禁止引入 actuator / 健康检查 / 指标暴露端点**（`/actuator/**` 等）：安全审计不允许，框架已移除 observability starter 及相关埋点；系统不对外暴露任何自带状态接口。
 - 认证**动作**按业务实现（与芋道 ruoyi-vue-pro 同构，不用 `AuthenticationManager` / `DaoAuthenticationProvider` / 表单登录），但必须：
   - 多登录方式归一到统一的认证策略接口（`AuthenticationStrategy`），再走公用的登录装配 `LoginAssembler`。

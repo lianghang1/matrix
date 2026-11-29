@@ -1,5 +1,7 @@
 package com.sfi.matrix.app.support.controller;
 
+import com.sfi.matrix.app.support.constant.SupportConstants;
+import com.sfi.matrix.boot.starter.security.permission.RequirePerm;
 import com.sfi.matrix.app.iam.annotation.OperateLog;
 import com.sfi.matrix.app.support.dto.ConfigCreateRequest;
 import com.sfi.matrix.app.support.dto.ConfigSecretRequest;
@@ -36,6 +38,7 @@ import java.util.List;
  *
  * @author lianghang
  */
+@RequirePerm(SupportConstants.PERM_CONFIG)
 @RestController
 @RequestMapping("/api/config")
 public class ConfigController extends BaseCrudController<SysConfig, ConfigCreateRequest, ConfigService> {
@@ -46,18 +49,21 @@ public class ConfigController extends BaseCrudController<SysConfig, ConfigCreate
 
     /** save 已停用：新增走 /create，修改走 /update 或 /secret。 */
     @Override
+    @RequirePerm(SupportConstants.PERM_CONFIG_SAVE)
     @PostMapping("/save")
     public R<SysConfig> save(@Valid @RequestBody ConfigCreateRequest dto) {
         throw BizException.of(GlobalErrorCode.BAD_REQUEST,
                 "未授权访问");
     }
 
+    @RequirePerm(SupportConstants.PERM_CONFIG_SAVE)
     @PostMapping("/create")
     @OperateLog(module = "参数管理", operation = "新增系统参数")
     public R<ConfigVO> create(@Valid @RequestBody ConfigCreateRequest req) {
         return R.ok(service.toVO(service.create(req)));
     }
 
+    @RequirePerm(SupportConstants.PERM_CONFIG_SAVE)
     @PostMapping("/update")
     @OperateLog(module = "参数管理", operation = "修改系统参数")
     public R<ConfigVO> update(@Valid @RequestBody ConfigUpdateRequest req) {
@@ -65,6 +71,7 @@ public class ConfigController extends BaseCrudController<SysConfig, ConfigCreate
     }
 
     /** 敏感值与标志的唯一写入口，独立权限点 + 审计。 */
+    @RequirePerm(SupportConstants.PERM_CONFIG_SECRET)
     @PostMapping("/secret")
     @OperateLog(module = "参数管理", operation = "修改敏感参数")
     public R<ConfigVO> secret(@Valid @RequestBody ConfigSecretRequest req) {
@@ -72,6 +79,7 @@ public class ConfigController extends BaseCrudController<SysConfig, ConfigCreate
     }
 
     /** 敏感明文读取，独立权限点 + 审计。 */
+    @RequirePerm(SupportConstants.PERM_CONFIG_SECRET)
     @GetMapping("/secret")
     @OperateLog(module = "参数管理", operation = "读取敏感参数明文")
     public R<String> secretPlain(@RequestParam("id") Long id) {
@@ -80,6 +88,7 @@ public class ConfigController extends BaseCrudController<SysConfig, ConfigCreate
 
     @Override
     @OperateLog(module = "参数管理", operation = "删除系统参数")
+    @RequirePerm(SupportConstants.PERM_CONFIG_SAVE)
     @PostMapping("/delete")
     public R<Void> delete(@Valid @RequestBody IdRequest req) {
         return super.delete(req);

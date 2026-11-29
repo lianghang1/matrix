@@ -1,5 +1,7 @@
 package com.sfi.matrix.app.support.controller.dict;
 
+import com.sfi.matrix.app.support.constant.SupportConstants;
+import com.sfi.matrix.boot.starter.security.permission.RequirePerm;
 import com.sfi.matrix.app.iam.annotation.OperateLog;
 import com.sfi.matrix.app.support.dto.DictOptionRequest;
 import com.sfi.matrix.app.support.dto.DictOptionValue;
@@ -26,6 +28,7 @@ import java.util.Map;
  *
  * @author lianghang
  */
+@RequirePerm(SupportConstants.PERM_DICT)
 @RestController
 @RequestMapping("/api/dict/option")
 public class DictOptionController extends BaseCrudController<SysDictOption, DictOptionRequest, DictOptionService> {
@@ -39,6 +42,7 @@ public class DictOptionController extends BaseCrudController<SysDictOption, Dict
 
     @Override
     @OperateLog(module = "字典管理", operation = "维护字典选项")
+    @RequirePerm(SupportConstants.PERM_DICT_SAVE)
     @PostMapping("/save")
     public R<SysDictOption> save(@Valid @RequestBody DictOptionRequest dto) {
         return super.save(dto);
@@ -46,6 +50,7 @@ public class DictOptionController extends BaseCrudController<SysDictOption, Dict
 
     @Override
     @OperateLog(module = "字典管理", operation = "删除字典选项")
+    @RequirePerm(SupportConstants.PERM_DICT_SAVE)
     @PostMapping("/delete")
     public R<Void> delete(@Valid @RequestBody IdRequest req) {
         return super.delete(req);

@@ -12,6 +12,7 @@ import com.sfi.matrix.boot.common.request.IdRequest;
 import com.sfi.matrix.boot.common.result.R;
 import com.sfi.matrix.boot.query.plan.annotation.QueryPlanX;
 import com.sfi.matrix.boot.starter.crud.BaseCrudController;
+import com.sfi.matrix.boot.starter.security.permission.RequirePerm;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -28,6 +29,7 @@ import javax.validation.Valid;
  *
  * @author lianghang
  */
+@RequirePerm(IamConstants.PERM_PACKAGE)
 @RestController
 @RequestMapping("/api/iam/package")
 @QueryPlanX({PackageListPlan.class})

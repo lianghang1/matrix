@@ -1,5 +1,7 @@
 package com.sfi.matrix.app.support.controller.file;
 
+import com.sfi.matrix.app.support.constant.SupportConstants;
+import com.sfi.matrix.boot.starter.security.permission.RequirePerm;
 import com.sfi.matrix.app.iam.annotation.OperateLog;
 import com.sfi.matrix.app.support.dto.FileDTO;
 import com.sfi.matrix.app.support.dto.FileUploadForm;
@@ -40,6 +42,7 @@ import java.util.stream.Collectors;
  *
  * @author lianghang
  */
+@RequirePerm(SupportConstants.PERM_FILE)
 @RestController
 @RequestMapping("/api/file")
 public class FileController {
@@ -56,6 +59,7 @@ public class FileController {
 
     /** 上传：文件与缩略图走 multipart，其余字段进表单 DTO */
     @OperateLog(module = "文件管理", operation = "上传文件")
+    @RequirePerm(SupportConstants.PERM_FILE_SAVE)
     @PostMapping("/upload")
     public R<FileDTO> upload(@RequestPart("file") MultipartFile file,
                              @RequestPart(value = "thumbnail", required = false) MultipartFile thumbnail,
@@ -107,6 +111,7 @@ public class FileController {
 
     /** 初始化分片会话 */
     @OperateLog(module = "文件管理", operation = "初始化分片上传")
+    @RequirePerm(SupportConstants.PERM_FILE_SAVE)
     @PostMapping("/initiate")
     public R<?> initiate(@Valid @RequestBody MultipartInitiateRequest req) {
         return R.ok(service.initiate(toCommand(req)));
@@ -114,6 +119,7 @@ public class FileController {
 
     /** 上传单片：分片文件走 multipart，索引进表单 DTO */
     @OperateLog(module = "文件管理", operation = "上传分片")
+    @RequirePerm(SupportConstants.PERM_FILE_SAVE)
     @PostMapping("/upload-part")
     public R<SysFilePart> uploadPart(@RequestPart("file") MultipartFile file,
                                      @Valid @ModelAttribute MultipartPartForm form) {
@@ -126,6 +132,7 @@ public class FileController {
 
     /** 完成分片：合并并回填记录 */
     @OperateLog(module = "文件管理", operation = "完成分片上传")
+    @RequirePerm(SupportConstants.PERM_FILE_SAVE)
     @PostMapping("/complete")
     public R<Void> complete(@Valid @RequestBody IdRequest req) {
         service.complete(req.getId());
@@ -134,6 +141,7 @@ public class FileController {
 
     /** 取消分片会话 */
     @OperateLog(module = "文件管理", operation = "取消分片上传")
+    @RequirePerm(SupportConstants.PERM_FILE_SAVE)
     @PostMapping("/abort")
     public R<Void> abort(@Valid @RequestBody IdRequest req) {
         service.abort(req.getId());

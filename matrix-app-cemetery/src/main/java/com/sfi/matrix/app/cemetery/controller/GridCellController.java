@@ -1,5 +1,7 @@
 package com.sfi.matrix.app.cemetery.controller;
 
+import com.sfi.matrix.app.cemetery.CemeteryConstants;
+import com.sfi.matrix.boot.starter.security.permission.RequirePerm;
 import com.sfi.matrix.app.cemetery.dto.GridCellSaveDto;
 import com.sfi.matrix.app.cemetery.dto.GridGenerateDto;
 import com.sfi.matrix.app.cemetery.entity.GridCell;
@@ -22,6 +24,7 @@ import java.util.List;
  *
  * @author lianghang
  */
+@RequirePerm(CemeteryConstants.PERM_CEMETERY_READ)
 @RestController
 @RequestMapping("/api/cemetery/grid")
 public class GridCellController {
@@ -34,6 +37,7 @@ public class GridCellController {
 
     /** 铺格位：按 rows×cols 生成规划格位，幂等。 */
     @OperateLog(module = "墓区管理", operation = "规划格位")
+    @RequirePerm(CemeteryConstants.PERM_CEMETERY_WRITE)
     @PostMapping("/generate")
     public R<Integer> generate(@Valid @RequestBody GridGenerateDto dto) {
         return R.ok(gridCellService.generate(dto.getAreaId(), dto.getRows(), dto.getCols()));
@@ -53,6 +57,7 @@ public class GridCellController {
 
     /** 修改空格位坐标（已初始化格位禁改）。 */
     @OperateLog(module = "墓区管理", operation = "修改格位")
+    @RequirePerm(CemeteryConstants.PERM_CEMETERY_WRITE)
     @PostMapping("/save")
     public R<GridCell> save(@Valid @RequestBody GridCellSaveDto dto) {
         return R.ok(gridCellService.update(dto.getId(), dto.getRowNo(), dto.getColNo()));
@@ -60,6 +65,7 @@ public class GridCellController {
 
     /** 删除空格位（已初始化格位禁删）。 */
     @OperateLog(module = "墓区管理", operation = "删除格位")
+    @RequirePerm(CemeteryConstants.PERM_CEMETERY_WRITE)
     @PostMapping("/delete")
     public R<Void> delete(@Valid @RequestBody IdRequest req) {
         gridCellService.delete(req.getId());

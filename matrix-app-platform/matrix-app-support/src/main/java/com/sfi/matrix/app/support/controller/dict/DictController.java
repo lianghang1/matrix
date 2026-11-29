@@ -1,5 +1,7 @@
 package com.sfi.matrix.app.support.controller.dict;
 
+import com.sfi.matrix.app.support.constant.SupportConstants;
+import com.sfi.matrix.boot.starter.security.permission.RequirePerm;
 import com.sfi.matrix.app.iam.annotation.OperateLog;
 import com.sfi.matrix.app.support.dto.DictRequest;
 import com.sfi.matrix.app.support.entity.SysDict;
@@ -19,6 +21,7 @@ import javax.validation.Valid;
  *
  * @author lianghang
  */
+@RequirePerm(SupportConstants.PERM_DICT)
 @RestController
 @RequestMapping("/api/dict")
 public class DictController extends BaseCrudController<SysDict, DictRequest, DictService> {
@@ -29,6 +32,7 @@ public class DictController extends BaseCrudController<SysDict, DictRequest, Dic
 
     @Override
     @OperateLog(module = "字典管理", operation = "维护字典")
+    @RequirePerm(SupportConstants.PERM_DICT_SAVE)
     @PostMapping("/save")
     public R<SysDict> save(@Valid @RequestBody DictRequest dto) {
         return super.save(dto);
@@ -36,6 +40,7 @@ public class DictController extends BaseCrudController<SysDict, DictRequest, Dic
 
     @Override
     @OperateLog(module = "字典管理", operation = "删除字典")
+    @RequirePerm(SupportConstants.PERM_DICT_SAVE)
     @PostMapping("/delete")
     public R<Void> delete(@Valid @RequestBody IdRequest req) {
         return super.delete(req);

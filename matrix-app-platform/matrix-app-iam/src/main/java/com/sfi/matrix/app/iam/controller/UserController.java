@@ -24,6 +24,7 @@ import com.sfi.matrix.boot.query.plan.annotation.QueryPlanX;
 import com.sfi.matrix.boot.starter.security.identity.LoginContext;
 import com.sfi.matrix.boot.starter.security.policy.PasswordPolicyValidator;
 import com.sfi.matrix.boot.starter.crud.BaseCrudController;
+import com.sfi.matrix.boot.starter.security.permission.RequirePerm;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -43,6 +44,7 @@ import java.util.Set;
  *
  * @author lianghang
  */
+@RequirePerm(IamConstants.PERM_USER)
 @RestController
 @RequestMapping("/api/iam/user")
 @QueryPlanX({UserListPlan.class})
