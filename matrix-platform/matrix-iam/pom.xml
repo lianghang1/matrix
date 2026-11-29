@@ -5,43 +5,43 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.sfi.matrix.platform</groupId>
-        <artifactId>matrix-platform</artifactId>
+        <groupId>com.sfi.matrix.app</groupId>
+        <artifactId>matrix-app-platform</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>matrix-iam</artifactId>
+    <artifactId>matrix-app-iam</artifactId>
     <name>matrix-iam</name>
     <description>身份权限 + 租户管理：用户/角色/菜单/授权 + 租户，登录接入 scaffold token 会话，租户隔离由 scaffold 提供。</description>
 
     <dependencies>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-data-jpa</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-data-jpa</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-query</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-query</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-web</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-web</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-security</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-security</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-security-token</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-security-token</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-tenant</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-tenant</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-protection</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-protection</artifactId>
         </dependency>
 
         <!-- ===== Conflux 登录能力：直接用 conflux 包，分布式 state 缓存由本模块适配（RedisStateCache） ===== -->
@@ -51,8 +51,8 @@
         </dependency>
         <!-- RedisStateCache 用 scaffold 的 RedisOps 落分布式 state，main 依赖故为 compile -->
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-redis</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-redis</artifactId>
         </dependency>
 
         <dependency>
@@ -63,8 +63,8 @@
 
         <!-- ===== 测试：H2 + Liquibase + Redis 会话，端到端验证平台层 ===== -->
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-test</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

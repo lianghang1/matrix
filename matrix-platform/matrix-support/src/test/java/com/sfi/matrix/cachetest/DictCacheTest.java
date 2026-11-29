@@ -1,14 +1,14 @@
 package com.sfi.matrix.cachetest;
 
-import com.sfi.matrix.iam.service.IamService;
-import com.sfi.matrix.support.constant.SupportConstants;
-import com.sfi.matrix.support.dto.DictOptionValue;
-import com.sfi.matrix.support.entity.SysDict;
-import com.sfi.matrix.support.entity.SysDictOption;
-import com.sfi.matrix.support.repository.dict.SysDictOptionRepository;
-import com.sfi.matrix.support.repository.dict.SysDictRepository;
-import com.sfi.matrix.support.service.dict.DictOptionQueryService;
-import com.sfi.matrix.support.service.dict.DictOptionService;
+import com.sfi.matrix.app.iam.service.IamService;
+import com.sfi.matrix.app.support.constant.SupportConstants;
+import com.sfi.matrix.app.support.dto.DictOptionValue;
+import com.sfi.matrix.app.support.entity.SysDict;
+import com.sfi.matrix.app.support.entity.SysDictOption;
+import com.sfi.matrix.app.support.repository.dict.SysDictOptionRepository;
+import com.sfi.matrix.app.support.repository.dict.SysDictRepository;
+import com.sfi.matrix.app.support.service.dict.DictOptionQueryService;
+import com.sfi.matrix.app.support.service.dict.DictOptionService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

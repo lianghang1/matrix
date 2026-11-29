@@ -5,45 +5,45 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.sfi.matrix.platform</groupId>
-        <artifactId>matrix-platform</artifactId>
+        <groupId>com.sfi.matrix.app</groupId>
+        <artifactId>matrix-app-platform</artifactId>
         <version>1.0.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>matrix-support</artifactId>
+    <artifactId>matrix-app-support</artifactId>
     <name>matrix-support</name>
     <description>轻量通用能力收容：数据字典 dict、系统参数 config。单表小功能按包扩展，不建新模块。</description>
 
     <dependencies>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-data-jpa</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-data-jpa</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-query</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-query</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-security</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-security</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-web</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-web</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-tenant</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-tenant</artifactId>
         </dependency>
         <!-- 字典/参数读多写少：两级缓存（Caffeine L1 + Redis L2） -->
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-cache</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-cache</artifactId>
         </dependency>
         <!-- 敏感参数（如支付密钥）选择性存储加密：DataCipher SPI -->
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-crypto</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-crypto</artifactId>
         </dependency>
         <!-- 文件上传/访问：直接用 conflux 包，门面装配 FileGateway；系统文件记录落 sys_file -->
         <dependency>
@@ -52,8 +52,8 @@
         </dependency>
         <!-- 平台默认配置兜底：查 PLATFORM 租户 ID（iam 不反向依赖 support，无环） -->
         <dependency>
-            <groupId>com.sfi.matrix.platform</groupId>
-            <artifactId>matrix-iam</artifactId>
+            <groupId>com.sfi.matrix.app</groupId>
+            <artifactId>matrix-app-iam</artifactId>
             <version>${project.version}</version>
         </dependency>
 
@@ -65,13 +65,13 @@
 
         <!-- ===== 测试 ===== -->
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-redis</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-redis</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>com.sfi.scaffold</groupId>
-            <artifactId>scaffold-starter-test</artifactId>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>

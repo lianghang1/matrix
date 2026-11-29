@@ -1,2 +1,2 @@
-com.sfi.matrix.iam.config.IamAutoConfiguration
-com.sfi.matrix.iam.auth.config.ConfluxAuthBridgeAutoConfiguration
+com.sfi.matrix.app.iam.config.IamAutoConfiguration
+com.sfi.matrix.app.iam.auth.config.ConfluxAuthBridgeAutoConfiguration

@@ -5,17 +5,17 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.sfi.scaffold</groupId>
-        <artifactId>scaffold-parent</artifactId>
+        <groupId>com.sfi.matrix.boot</groupId>
+        <artifactId>matrix-boot-parent</artifactId>
         <version>1.0.0-SNAPSHOT</version>
         <relativePath/>
     </parent>
 
-    <groupId>com.sfi.matrix</groupId>
-    <artifactId>matrix</artifactId>
+    <groupId>com.sfi.matrix.app</groupId>
+    <artifactId>matrix-app-parent</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
-    <name>matrix</name>
+    <name>matrix-app-parent</name>
     <description>总聚合根：单仓阶段一次性构建。每个顶层模块 = 未来一个独立 git 仓库，各自根 pom 自包含可独立构建。</description>
 
     <!--
