@@ -2,7 +2,7 @@ package com.sfi.matrix.app.support.controller.dict;
 
 import com.sfi.matrix.app.support.constant.SupportConstants;
 import com.sfi.matrix.boot.starter.security.permission.RequirePerm;
-import com.sfi.matrix.app.iam.annotation.OperateLog;
+import com.sfi.matrix.boot.common.annotation.OperateLog;
 import com.sfi.matrix.app.support.dto.DictOptionRequest;
 import com.sfi.matrix.app.support.dto.DictOptionValue;
 import com.sfi.matrix.app.support.entity.SysDictOption;

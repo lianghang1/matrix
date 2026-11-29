@@ -1,7 +1,7 @@
 package com.sfi.matrix.app.iam.aspect;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sfi.matrix.app.iam.annotation.OperateLog;
+import com.sfi.matrix.boot.common.annotation.OperateLog;
 import com.sfi.matrix.app.iam.entity.SysOperateLog;
 import com.sfi.matrix.app.iam.service.AuditService;
 import com.sfi.matrix.boot.common.util.IpUtils;

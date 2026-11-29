@@ -29,6 +29,56 @@
         <module>matrix-app-cemetery</module>
     </modules>
 
+    <!--
+      Conflux 版本由使用方（本仓）自己管理，不塞进 matrix-boot 的 BOM——
+      否则脚手架发版必须知道 conflux 版本，拆仓独立发版会卡住。
+    -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.sfi.conflux</groupId>
+                <artifactId>conflux-dependencies</artifactId>
+                <version>${conflux.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.sfi.conflux</groupId>
+                <artifactId>conflux-common</artifactId>
+                <version>${conflux.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.sfi.conflux</groupId>
+                <artifactId>conflux-auth-core</artifactId>
+                <version>${conflux.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.sfi.conflux</groupId>
+                <artifactId>conflux-auth-channels</artifactId>
+                <version>${conflux.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.sfi.conflux</groupId>
+                <artifactId>conflux-auth-spring-boot-starter</artifactId>
+                <version>${conflux.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.sfi.conflux</groupId>
+                <artifactId>conflux-file-core</artifactId>
+                <version>${conflux.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.sfi.conflux</groupId>
+                <artifactId>conflux-file-spring-boot-starter</artifactId>
+                <version>${conflux.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <properties>
+        <conflux.version>1.0.0-SNAPSHOT</conflux.version>
+    </properties>
+
     <build>
         <plugins>
             <!-- 按 JDK8 目标编译 -->

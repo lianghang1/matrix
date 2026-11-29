@@ -1,6 +1,6 @@
 package com.sfi.matrix.app.support.service;
 
-import com.sfi.matrix.app.iam.service.IamService;
+import com.sfi.matrix.boot.common.contract.PlatformTenantProvider;
 import com.sfi.matrix.app.support.entity.SysConfig;
 import com.sfi.matrix.app.support.repository.SysConfigRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,7 +26,7 @@ import static org.mockito.Mockito.when;
 class ConfigServiceTenantFallbackTest {
 
     private SysConfigRepository repository;
-    private IamService iamService;
+    private PlatformTenantProvider platformTenantProvider;
     private ConfigService service;
 
     private static final String PLATFORM = "PLATFORM";
@@ -34,9 +34,9 @@ class ConfigServiceTenantFallbackTest {
     @BeforeEach
     void setUp() {
         repository = mock(SysConfigRepository.class);
-        iamService = mock(IamService.class);
-        service = new ConfigService(repository, iamService);
-        when(iamService.getPlatformTenantId()).thenReturn(PLATFORM);
+        platformTenantProvider = mock(PlatformTenantProvider.class);
+        service = new ConfigService(repository, platformTenantProvider);
+        when(platformTenantProvider.getPlatformTenantId()).thenReturn(PLATFORM);
     }
 
     private static SysConfig config(String tenantId, String value) {

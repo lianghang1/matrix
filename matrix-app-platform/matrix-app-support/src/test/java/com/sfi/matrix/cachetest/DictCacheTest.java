@@ -1,6 +1,6 @@
 package com.sfi.matrix.cachetest;
 
-import com.sfi.matrix.app.iam.service.IamService;
+import com.sfi.matrix.boot.common.contract.PlatformTenantProvider;
 import com.sfi.matrix.app.support.constant.SupportConstants;
 import com.sfi.matrix.app.support.dto.DictOptionValue;
 import com.sfi.matrix.app.support.entity.SysDict;
@@ -63,16 +63,16 @@ class DictCacheTest {
     void setUp() {
         dictRepository = mock(SysDictRepository.class);
         optionRepository = mock(SysDictOptionRepository.class);
-        IamService iamService = mock(IamService.class);
-        when(iamService.getPlatformTenantId()).thenReturn(PLATFORM);
+        PlatformTenantProvider platformTenantProvider = mock(PlatformTenantProvider.class);
+        when(platformTenantProvider.getPlatformTenantId()).thenReturn(PLATFORM);
 
         ctx = new AnnotationConfigApplicationContext();
         ctx.registerBean(CacheConfig.class);
         ctx.registerBean(SysDictRepository.class, () -> dictRepository);
         ctx.registerBean(SysDictOptionRepository.class, () -> optionRepository);
-        ctx.registerBean(IamService.class, () -> iamService);
+        ctx.registerBean(PlatformTenantProvider.class, () -> platformTenantProvider);
         ctx.registerBean(DictOptionQueryService.class,
-                () -> new DictOptionQueryService(optionRepository, dictRepository, iamService));
+                () -> new DictOptionQueryService(optionRepository, dictRepository, platformTenantProvider));
         ctx.registerBean(DictOptionService.class,
                 () -> new DictOptionService(optionRepository, ctx.getBean(DictOptionQueryService.class)));
         ctx.refresh();

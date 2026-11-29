@@ -1,6 +1,6 @@
 package com.sfi.matrix.app.support.service.dict;
 
-import com.sfi.matrix.app.iam.service.IamService;
+import com.sfi.matrix.boot.common.contract.PlatformTenantProvider;
 import com.sfi.matrix.app.support.constant.SupportConstants;
 import com.sfi.matrix.app.support.entity.SysDict;
 import com.sfi.matrix.app.support.entity.SysDictOption;
@@ -36,14 +36,14 @@ public class DictService extends BaseService<SysDict> {
 
     private final SysDictRepository dictRepository;
     private final SysDictOptionRepository optionRepository;
-    private final IamService iamService;
+    private final PlatformTenantProvider platformTenantProvider;
 
     public DictService(SysDictRepository dictRepository, SysDictOptionRepository optionRepository,
-                       IamService iamService) {
+                       PlatformTenantProvider platformTenantProvider) {
         super(dictRepository);
         this.dictRepository = dictRepository;
         this.optionRepository = optionRepository;
-        this.iamService = iamService;
+        this.platformTenantProvider = platformTenantProvider;
     }
 
     /** 覆盖基类 save：id 为空按 dictCode 幂等，非空按 id 修改；编码允许修改。 */
@@ -96,7 +96,7 @@ public class DictService extends BaseService<SysDict> {
     @Cacheable(value = SupportConstants.CACHE_DICT, key = "#tenantId")
     @TenantIgnore
     public List<SysDict> listWithPlatformFallback(String tenantId) {
-        String platformTenantId = iamService.getPlatformTenantId();
+        String platformTenantId = platformTenantProvider.getPlatformTenantId();
         List<SysDict> result = dictRepository.findByDeletedFalseOrderByDictCodeAsc().stream()
                 .filter(t -> tenantId == null || tenantId.equals(t.getTenantId()))
                 .collect(Collectors.toList());

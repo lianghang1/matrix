@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
  * @author lianghang
  */
 @Service
-public class IamService {
+public class IamService implements com.sfi.matrix.boot.common.contract.PlatformTenantProvider {
 
     private final SysTenantRepository tenantRepository;
     private final SysPackageMenuRepository packageMenuRepository;
@@ -771,6 +771,7 @@ public class IamService {
      * <p>标 {@link TenantIgnore}：调用方可能处于任意租户上下文，必须跨租户过滤按编码定位平台租户。
      * 平台租户由 {@link PlatformInitializer} 启动时幂等创建，正常情况下必然存在。</p>
      */
+    @Override
     @TenantIgnore
     public String getPlatformTenantId() {
         String cached = platformTenantIdCache;

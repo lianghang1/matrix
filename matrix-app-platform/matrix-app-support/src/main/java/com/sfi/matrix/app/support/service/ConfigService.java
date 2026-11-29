@@ -1,6 +1,6 @@
 package com.sfi.matrix.app.support.service;
 
-import com.sfi.matrix.app.iam.service.IamService;
+import com.sfi.matrix.boot.common.contract.PlatformTenantProvider;
 import com.sfi.matrix.app.support.constant.SupportConstants;
 import com.sfi.matrix.app.support.dto.ConfigCreateRequest;
 import com.sfi.matrix.app.support.dto.ConfigSecretRequest;
@@ -42,12 +42,12 @@ import java.util.List;
 public class ConfigService extends BaseService<SysConfig> {
 
     private final SysConfigRepository configRepository;
-    private final IamService iamService;
+    private final PlatformTenantProvider platformTenantProvider;
 
-    public ConfigService(SysConfigRepository configRepository, IamService iamService) {
+    public ConfigService(SysConfigRepository configRepository, PlatformTenantProvider platformTenantProvider) {
         super(configRepository);
         this.configRepository = configRepository;
-        this.iamService = iamService;
+        this.platformTenantProvider = platformTenantProvider;
     }
 
     // ==================== 写：明文落库 ====================
@@ -167,7 +167,7 @@ public class ConfigService extends BaseService<SysConfig> {
         String g = defaultGroup(group);
         List<SysConfig> tenantList = listInternal(g, currentTenantId);
         List<SysConfig> result = new ArrayList<>();
-        String platformTenantId = iamService.getPlatformTenantId();
+        String platformTenantId = platformTenantProvider.getPlatformTenantId();
         if (!platformTenantId.equals(currentTenantId)) {
             for (SysConfig c : listInternal(g, platformTenantId)) {
                 result.add(copyPlain(c));
@@ -227,7 +227,7 @@ public class ConfigService extends BaseService<SysConfig> {
         String g = defaultGroup(group);
         SysConfig config = findInternal(g, configKey, tenantId);
         if (config == null) {
-            String platformTenantId = iamService.getPlatformTenantId();
+            String platformTenantId = platformTenantProvider.getPlatformTenantId();
             if (!platformTenantId.equals(tenantId)) {
                 config = findInternal(g, configKey, platformTenantId);
             }

@@ -2,7 +2,7 @@ package com.sfi.matrix.app.support.controller.file;
 
 import com.sfi.matrix.app.support.constant.SupportConstants;
 import com.sfi.matrix.boot.starter.security.permission.RequirePerm;
-import com.sfi.matrix.app.iam.annotation.OperateLog;
+import com.sfi.matrix.boot.common.annotation.OperateLog;
 import com.sfi.matrix.app.support.dto.FileDTO;
 import com.sfi.matrix.app.support.dto.FileUploadForm;
 import com.sfi.matrix.app.support.dto.MultipartInitiateRequest;

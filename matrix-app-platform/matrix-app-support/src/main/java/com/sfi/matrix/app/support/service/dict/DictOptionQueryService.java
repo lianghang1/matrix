@@ -1,6 +1,6 @@
 package com.sfi.matrix.app.support.service.dict;
 
-import com.sfi.matrix.app.iam.service.IamService;
+import com.sfi.matrix.boot.common.contract.PlatformTenantProvider;
 import com.sfi.matrix.app.support.constant.SupportConstants;
 import com.sfi.matrix.app.support.dto.DictOptionValue;
 import com.sfi.matrix.app.support.entity.SysDict;
@@ -29,13 +29,13 @@ public class DictOptionQueryService {
 
     private final SysDictOptionRepository optionRepository;
     private final SysDictRepository dictRepository;
-    private final IamService iamService;
+    private final PlatformTenantProvider platformTenantProvider;
 
     public DictOptionQueryService(SysDictOptionRepository optionRepository, SysDictRepository dictRepository,
-                                  IamService iamService) {
+                                  PlatformTenantProvider platformTenantProvider) {
         this.optionRepository = optionRepository;
         this.dictRepository = dictRepository;
-        this.iamService = iamService;
+        this.platformTenantProvider = platformTenantProvider;
     }
 
     /** 按字典编码取选项（带平台兜底）：租户选项覆盖平台同 code 选项。 */
@@ -43,7 +43,7 @@ public class DictOptionQueryService {
     @TenantIgnore
     public List<DictOptionValue> values(String dictCode, String tenantId) {
         Map<String, SysDictOption> merged = new LinkedHashMap<>();
-        String platformTenantId = iamService.getPlatformTenantId();
+        String platformTenantId = platformTenantProvider.getPlatformTenantId();
         List<SysDict> dicts = dictRepository.findByDeletedFalseOrderByDictCodeAsc();
         SysDict tenantDict = null;
         SysDict platformDict = null;

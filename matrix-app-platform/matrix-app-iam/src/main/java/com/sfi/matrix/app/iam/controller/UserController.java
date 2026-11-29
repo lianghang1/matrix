@@ -1,6 +1,6 @@
 package com.sfi.matrix.app.iam.controller;
 
-import com.sfi.matrix.app.iam.annotation.OperateLog;
+import com.sfi.matrix.boot.common.annotation.OperateLog;
 import com.sfi.matrix.app.iam.constant.IamConstants;
 import com.sfi.matrix.app.iam.dto.AssignRolesRequest;
 import com.sfi.matrix.app.iam.dto.AssignTenantRequest;

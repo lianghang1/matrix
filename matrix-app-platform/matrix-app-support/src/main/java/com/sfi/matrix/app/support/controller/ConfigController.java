@@ -2,7 +2,7 @@ package com.sfi.matrix.app.support.controller;
 
 import com.sfi.matrix.app.support.constant.SupportConstants;
 import com.sfi.matrix.boot.starter.security.permission.RequirePerm;
-import com.sfi.matrix.app.iam.annotation.OperateLog;
+import com.sfi.matrix.boot.common.annotation.OperateLog;
 import com.sfi.matrix.app.support.dto.ConfigCreateRequest;
 import com.sfi.matrix.app.support.dto.ConfigSecretRequest;
 import com.sfi.matrix.app.support.dto.ConfigUpdateRequest;

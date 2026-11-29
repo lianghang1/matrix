@@ -6,7 +6,7 @@ import com.sfi.matrix.app.cemetery.dto.AreaMoveDto;
 import com.sfi.matrix.app.cemetery.dto.AreaSaveDto;
 import com.sfi.matrix.app.cemetery.entity.CemeteryArea;
 import com.sfi.matrix.app.cemetery.service.CemeteryAreaService;
-import com.sfi.matrix.app.iam.annotation.OperateLog;
+import com.sfi.matrix.boot.common.annotation.OperateLog;
 import com.sfi.matrix.boot.common.request.IdRequest;
 import com.sfi.matrix.boot.common.result.R;
 import com.sfi.matrix.boot.starter.crud.BaseCrudController;
