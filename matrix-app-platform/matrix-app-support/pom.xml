@@ -11,7 +11,7 @@
     </parent>
 
     <artifactId>matrix-app-support</artifactId>
-    <name>matrix-support</name>
+    <name>matrix-app-support</name>
     <description>轻量通用能力收容：数据字典 dict、系统参数 config。单表小功能按包扩展，不建新模块。</description>
 
     <dependencies>

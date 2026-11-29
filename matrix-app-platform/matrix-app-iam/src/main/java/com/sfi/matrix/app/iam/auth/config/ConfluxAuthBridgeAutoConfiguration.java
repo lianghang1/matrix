@@ -18,7 +18,7 @@ import org.springframework.context.annotation.Bean;
  * 用 {@code @AutoConfigureBefore} 保证本 Bean 先于 conflux 的 AuthAutoConfiguration 就绪，
  * 后者通过 {@code ObjectProvider<StateCache>} 收集到它并注入网关。</p>
  *
- * <p>framework 不再收口 conflux starter，本配置随 matrix-iam 直接依赖
+ * <p>framework 不再收口 conflux starter，本配置随 matrix-app-iam 直接依赖
  * conflux-auth-spring-boot-starter 落地。业务侧如需自定义 state 存储，提供自己的
  * {@link StateCache} Bean 即可覆盖默认实现；如需把登录配置接到 DB/配置中心，
  * 提供自己的 {@code AuthConfigProvider} Bean 覆盖 conflux 默认实现。</p>

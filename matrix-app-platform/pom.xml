@@ -15,11 +15,11 @@
     <artifactId>matrix-app-platform</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
-    <name>matrix-platform</name>
+    <name>matrix-app-platform</name>
     <description>平台仓根 pom：被各业务系统复用的基础能力。自包含版本声明，可独立拆仓构建。</description>
 
     <modules>
-        <module>matrix-iam</module>
-        <module>matrix-support</module>
+        <module>matrix-app-iam</module>
+        <module>matrix-app-support</module>
     </modules>
 </project>

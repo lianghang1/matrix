@@ -19,7 +19,7 @@ import java.util.Map;
  * 回调时 configId/channelCode 由使用方显式传入，不靠 state 定位。</p>
  *
  * <p>属业务侧（matrix）对 conflux 的适配：framework 不再收口 conflux starter，
- * 该类随 matrix-iam 直接依赖 conflux-auth-spring-boot-starter 落地。</p>
+ * 该类随 matrix-app-iam 直接依赖 conflux-auth-spring-boot-starter 落地。</p>
  *
  * @author lianghang
  */

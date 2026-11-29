@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: cemetery-app
+    name: matrix-app-cemetery
   datasource:
     url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/cemetery?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
     username: ${DB_USER:root}

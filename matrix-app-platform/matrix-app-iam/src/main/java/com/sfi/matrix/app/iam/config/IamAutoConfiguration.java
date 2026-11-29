@@ -7,7 +7,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.context.annotation.Bean;
 
 /**
- * IAM 模块自动配置：引入 matrix-iam jar 即自动生效，app 无需任何手动扫描配置。
+ * IAM 模块自动配置：引入 matrix-app-iam jar 即自动生效，app 无需任何手动扫描配置。
  *
  * <p>各声明只覆盖本模块包，不碰 com.sfi.matrix.boot（框架走自己的自动配置）。</p>
  *
