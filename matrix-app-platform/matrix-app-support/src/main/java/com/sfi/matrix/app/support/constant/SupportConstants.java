@@ -13,7 +13,7 @@ public final class SupportConstants {
     private SupportConstants() {
     }
 
-    // ===== 缓存名（scaffold-starter-cache 两级缓存）=====
+    // ===== 缓存名（matrix-boot-starter-cache 两级缓存）=====
     /** 字典列表缓存：key = 租户ID */
     public static final String CACHE_DICT = "support:dict";
     /** 字典选项取值缓存：key = 租户ID + 字典编码 */

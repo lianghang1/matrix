@@ -4,7 +4,7 @@
 
 ## 1. 查询：三条通路，全链路统一，禁止混用（强制）
 
-涉及**列表查询、分页、多表关联检索**的接口，一律走 `scaffold-starter-query`。该 starter 提供三条**互相独立、不可交叉**的查询通路。每条通路从「检索模型 → 参数协议 → 执行入口」必须**全程自洽**，禁止一半用 A、一半用 B。
+涉及**列表查询、分页、多表关联检索**的接口，一律走 `matrix-boot-starter-query`。该 starter 提供三条**互相独立、不可交叉**的查询通路。每条通路从「检索模型 → 参数协议 → 执行入口」必须**全程自洽**，禁止一半用 A、一半用 B。
 
 | 通路 | 检索模型（注解） | 参数协议 | 执行入口 | 结果类 |
 |---|---|---|---|---|
@@ -43,9 +43,9 @@ query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterc
 
 | 层 | 位置 | 职责 |
 |---|---|---|
-| `BaseService<E extends BaseEntity>` | scaffold-starter-data-jpa | `get`（逻辑删除过滤，查不到返回 null）/`exists`/`list`/`page`/`count`（走 query 通路，实体泛型自动解析）/`save`/`delete`（逻辑删除）；写操作内部用 `require(id)` 兜 NOT_FOUND，差异方法留子类 |
-| `DeletedParamFilter` / `@IncludeDeleted` | scaffold-starter-query | query 通路自动注入 `deleted=false`（检索类含 `deleted` 字段才生效），前端不可篡改；查已删除数据须服务端标 `@IncludeDeleted`，与 `@TenantIgnore` 正交可叠加 |
-| `BaseCrudController<E,D,S>` | scaffold-starter-web | 固定 list/get/save/delete 四个端点的 HTTP 契约与 Service 编排；子类构造器传 Service 与实体 Class 即零方法接入；三处可覆盖点 `filtersOf`（改写条件）/`toEntity`（装配实体）/`beforeDelete`（删除前钩子）；`/list` 走子类实体、`/list/{plan}` 走 `@QueryPlanX` 白名单检索模型 |
+| `BaseService<E extends BaseEntity>` | matrix-boot-starter-data-jpa | `get`（逻辑删除过滤，查不到返回 null）/`exists`/`list`/`page`/`count`（走 query 通路，实体泛型自动解析）/`save`/`delete`（逻辑删除）；写操作内部用 `require(id)` 兜 NOT_FOUND，差异方法留子类 |
+| `DeletedParamFilter` / `@IncludeDeleted` | matrix-boot-starter-query | query 通路自动注入 `deleted=false`（检索类含 `deleted` 字段才生效），前端不可篡改；查已删除数据须服务端标 `@IncludeDeleted`，与 `@TenantIgnore` 正交可叠加 |
+| `BaseCrudController<E,D,S>` | matrix-boot-starter-web | 固定 list/get/save/delete 四个端点的 HTTP 契约与 Service 编排；子类构造器传 Service 与实体 Class 即零方法接入；三处可覆盖点 `filtersOf`（改写条件）/`toEntity`（装配实体）/`beforeDelete`（删除前钩子）；`/list` 走子类实体、`/list/{plan}` 走 `@QueryPlanX` 白名单检索模型 |
 
 - **系统字段命名固定**：租户字段一律 `tenantId`（列 `tenant_id`）、逻辑删除标记一律 `deleted`（列 `deleted`），三条通路（findById 兜底 / Hibernate Filter / query ParamFilter）统一按字段名探测，不再支持自定义字段名（框架已移除 `@TenantIdField`）。
 - 页码基准**全平台统一 1 基**（对齐 common 的 `PageParam`/`PageResult`），禁止再用 `PageRequest.of(page,size)` 的 0 基裸语义。
@@ -72,7 +72,7 @@ query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterc
 ## 4. 分层与模块边界
 
 - 能力下沉：可复用的通用能力放 `boot-scaffold`，matrix 只写业务实现与 SPI 实现。
-- 模块不过度拆分；数据权限等纯契约 / 算法留 `scaffold-common`，不额外建 core 模块。
+- 模块不过度拆分；数据权限等纯契约 / 算法留 `matrix-boot-common`，不额外建 core 模块。
 - 建表统一 Liquibase，JPA 实体只保留 `@Column(name=...)`，不写 `nullable` / `length`。
 - changelog 组织规范（includeAll 统一目录）：
   - 各模块把建表脚本放自己 `src/main/resources/db/changelog/`，打包后 classpath 合并为同一目录；宿主 `master.xml` 仅一行 `<includeAll path="db/changelog/"/>`，新增模块只丢脚本、master 永不改。
@@ -80,4 +80,4 @@ query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterc
   - 该目录只放建表脚本，保持平铺（4.9.1 的 includeAll 不递归子目录，子目录会被静默忽略）；不要放 master 或中转 include 文件，避免自引用/重复加载。
   - 开发阶段改表结构：直接改建表脚本 + drop 库重建，不写 addColumn 增量脚本；投入生产后库不可删，才用新增 changeSet 做增量迁移。
 - starter 之间允许单向无环依赖；需要共享的无 Spring 依赖契约放 common。
-- starter 只承载「必须依赖 Spring 容器」的能力（自动装配 / AOP / 监听器 / Bean 替换）；纯 Java 可 `new` 的能力降级为与 common 平级的顶层模块（如 `scaffold-http`）。
+- starter 只承载「必须依赖 Spring 容器」的能力（自动装配 / AOP / 监听器 / Bean 替换）；纯 Java 可 `new` 的能力降级为与 common 平级的顶层模块（如 `matrix-boot-http`）。
