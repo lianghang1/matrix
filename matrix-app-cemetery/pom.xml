@@ -38,6 +38,11 @@
             <groupId>com.sfi.matrix.boot</groupId>
             <artifactId>matrix-boot-starter-redis</artifactId>
         </dependency>
+        <!-- 宿主自己的 Controller 继承 BaseCrudController（公墓业务表） -->
+        <dependency>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-crud</artifactId>
+        </dependency>
         <!-- Liquibase 自动装配 + 建表执行 -->
         <dependency>
             <groupId>com.sfi.matrix.boot</groupId>

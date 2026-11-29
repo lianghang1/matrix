@@ -7,7 +7,7 @@ import com.sfi.matrix.app.cemetery.service.CemeteryAreaService;
 import com.sfi.matrix.app.iam.annotation.OperateLog;
 import com.sfi.matrix.boot.common.request.IdRequest;
 import com.sfi.matrix.boot.common.result.R;
-import com.sfi.matrix.boot.starter.web.crud.BaseCrudController;
+import com.sfi.matrix.boot.starter.crud.BaseCrudController;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;

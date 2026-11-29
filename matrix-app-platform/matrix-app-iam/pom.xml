@@ -29,6 +29,10 @@
         </dependency>
         <dependency>
             <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-crud</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.sfi.matrix.boot</groupId>
             <artifactId>matrix-boot-starter-security</artifactId>
         </dependency>
         <dependency>

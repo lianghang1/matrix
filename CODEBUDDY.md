@@ -45,7 +45,7 @@ query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterc
 |---|---|---|
 | `BaseService<E extends BaseEntity>` | matrix-boot-starter-data-jpa | `get`（逻辑删除过滤，查不到返回 null）/`exists`/`list`/`page`/`count`（走 query 通路，实体泛型自动解析）/`save`/`delete`（逻辑删除）；写操作内部用 `require(id)` 兜 NOT_FOUND，差异方法留子类 |
 | `DeletedParamFilter` / `@IncludeDeleted` | matrix-boot-starter-query | query 通路自动注入 `deleted=false`（检索类含 `deleted` 字段才生效），前端不可篡改；查已删除数据须服务端标 `@IncludeDeleted`，与 `@TenantIgnore` 正交可叠加 |
-| `BaseCrudController<E,D,S>` | matrix-boot-starter-web | 固定 list/get/save/delete 四个端点的 HTTP 契约与 Service 编排；子类构造器传 Service 与实体 Class 即零方法接入；三处可覆盖点 `filtersOf`（改写条件）/`toEntity`（装配实体）/`beforeDelete`（删除前钩子）；`/list` 走子类实体、`/list/{plan}` 走 `@QueryPlanX` 白名单检索模型 |
+| `BaseCrudController<E,D,S>` | matrix-boot-starter-crud | 固定 list/get/save/delete 四个端点的 HTTP 契约与 Service 编排；子类构造器传 Service 与实体 Class 即零方法接入；三处可覆盖点 `filtersOf`（改写条件）/`toEntity`（装配实体）/`beforeDelete`（删除前钩子）；`/list` 走子类实体、`/list/{plan}` 走 `@QueryPlanX` 白名单检索模型 |
 
 - **系统字段命名固定**：租户字段一律 `tenantId`（列 `tenant_id`）、逻辑删除标记一律 `deleted`（列 `deleted`），三条通路（findById 兜底 / Hibernate Filter / query ParamFilter）统一按字段名探测，不再支持自定义字段名（框架已移除 `@TenantIdField`）。
 - 页码基准**全平台统一 1 基**（对齐 common 的 `PageParam`/`PageResult`），禁止再用 `PageRequest.of(page,size)` 的 0 基裸语义。
@@ -72,12 +72,13 @@ query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterc
 ## 4. 分层与模块边界
 
 - 能力下沉：可复用的通用能力放 `matrix-boot`，matrix 只写业务实现与 SPI 实现。
-- 模块不过度拆分；数据权限等纯契约 / 算法留 `matrix-boot-common`，不额外建 core 模块。
+- **common 与 starter 的判定（强制）**：`matrix-boot-common` 只放「零 Spring 运行期依赖、任何模块 new 一下就能用」的东西（`R`/`PageResult`/`BizException`/`StringUtils`/纯算法）。凡需要 `@Autowired`、Spring 容器、注解驱动序列化（Jackson）、AOP 的，一律进 starter，不得塞 common。仅当某注解被 2 个以上 starter 消费且无法反向依赖时，才把**无 Spring 依赖的纯契约**（接口/枚举/数据模型）下沉 common，实现与切面仍留使用方。
+- **注解 / 切面 / 序列化器同模块内聚（强制）**：三者必须放同一个 starter 的 `annotation/`、`aspect/`、`serializer/` 包；禁止注解在 common、切面在 starter 的跨模块拆分（数据范围等纯契约下沉属上述例外）。
+- **模块粒度（强制）**：主代码 ≤ 5 类且无自动装配逻辑的，不单独立 starter——纯工具类降级为与 common 平级的顶层模块（如 `matrix-boot-http`），纯资源（如 logback 模板）并入父模块或宿主。starter 只承载必须依赖 Spring 容器的能力（自动装配 / AOP / 监听器 / Bean 替换）。共享的无 Spring 依赖契约放 common。
 - 建表统一 Liquibase，JPA 实体只保留 `@Column(name=...)`，不写 `nullable` / `length`。
 - changelog 组织规范（includeAll 统一目录）：
   - 各模块把建表脚本放自己 `src/main/resources/db/changelog/`，打包后 classpath 合并为同一目录；宿主 `master.xml` 仅一行 `<includeAll path="db/changelog/"/>`，新增模块只丢脚本、master 永不改。
   - 文件名按「模块内序号递增、跨模块独立」：`001-iam-schema.xml`、`002-iam-schema.xml`、`001-support-schema.xml`；同模块靠序号保证有序，跨模块禁止外键依赖（各自为政，互不写对方表）。includeAll 按完整文件名字典序加载，序号务必补零对齐。
   - 该目录只放建表脚本，保持平铺（4.9.1 的 includeAll 不递归子目录，子目录会被静默忽略）；不要放 master 或中转 include 文件，避免自引用/重复加载。
   - 开发阶段改表结构：直接改建表脚本 + drop 库重建，不写 addColumn 增量脚本；投入生产后库不可删，才用新增 changeSet 做增量迁移。
-- starter 之间允许单向无环依赖；需要共享的无 Spring 依赖契约放 common。
-- starter 只承载「必须依赖 Spring 容器」的能力（自动装配 / AOP / 监听器 / Bean 替换）；纯 Java 可 `new` 的能力降级为与 common 平级的顶层模块（如 `matrix-boot-http`）。
+- starter 之间只允许单向无环依赖；出现「为用一个工具类而拖入整个 starter」时，拆出轻量 core 子模块供复用，不直接跨依赖。

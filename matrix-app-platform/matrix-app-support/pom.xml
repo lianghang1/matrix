@@ -33,6 +33,10 @@
         </dependency>
         <dependency>
             <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-crud</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.sfi.matrix.boot</groupId>
             <artifactId>matrix-boot-starter-tenant</artifactId>
         </dependency>
         <!-- 字典/参数读多写少：两级缓存（Caffeine L1 + Redis L2） -->

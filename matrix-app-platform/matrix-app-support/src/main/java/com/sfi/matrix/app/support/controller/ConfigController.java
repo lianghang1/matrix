@@ -14,7 +14,7 @@ import com.sfi.matrix.boot.common.result.PageResult;
 import com.sfi.matrix.boot.common.result.R;
 import com.sfi.matrix.boot.starter.security.identity.LoginContext;
 import com.sfi.matrix.boot.starter.security.identity.LoginUser;
-import com.sfi.matrix.boot.starter.web.crud.BaseCrudController;
+import com.sfi.matrix.boot.starter.crud.BaseCrudController;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
