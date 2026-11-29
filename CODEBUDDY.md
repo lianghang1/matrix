@@ -1,6 +1,6 @@
 # Matrix 项目开发规范
 
-本文件记录团队确认的硬性约定，所有新增 / 修改代码必须遵守。框架能力统一放 `boot-scaffold`，业务项目 `matrix` 只做业务装配与实现。
+本文件记录团队确认的硬性约定，所有新增 / 修改代码必须遵守。框架能力统一放 `matrix-boot`，业务项目 `matrix` 只做业务装配与实现。
 
 ## 1. 查询：三条通路，全链路统一，禁止混用（强制）
 
@@ -60,7 +60,7 @@ query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterc
 
 - **授权按 URL + HTTP 方法裁决，禁止在 controller 方法上贴权限注解**（旧的 `@RequirePermission`/`PermissionInterceptor` 已移除）。
 - scaffold 提供 `UrlPermissionProvider` 契约与 `UrlPermissionInterceptor`（Spring `AntPathMatcher`，支持 `?`/`*`/`**`，多条命中取最具体）。业务实现 Provider 提供「URL 模式 → 权限点」规则：`@Anonymous` 与 `permit-urls` 白名单短路放行、命中规则则 any-of 校验无权 403、**无规则命中**由开关决定（见下）。
-- **`scaffold.security.url-permission-strict` 开关**（默认 `false`）：`false`（本地开发）= 未命中规则的 URL 放行，等价于隐式「登录即可」，不必给每个接口配 pattern；`true`（生产，**必须打开**）= 未命中规则的 URL 一律 403，强制每个受控端点补齐 pattern，fail-closed。matrix 用 `URL_PERMISSION_STRICT` 环境变量注入，生产配置显式设为 `true`。无论取值，`@Anonymous` 与 `permit-urls` 始终放行，命中规则正常鉴权。
+- **`matrix-boot.security.url-permission-strict` 开关**（默认 `false`）：`false`（本地开发）= 未命中规则的 URL 放行，等价于隐式「登录即可」，不必给每个接口配 pattern；`true`（生产，**必须打开**）= 未命中规则的 URL 一律 403，强制每个受控端点补齐 pattern，fail-closed。matrix 用 `URL_PERMISSION_STRICT` 环境变量注入，生产配置显式设为 `true`。无论取值，`@Anonymous` 与 `permit-urls` 始终放行，命中规则正常鉴权。
 - matrix 侧 `MenuUrlPermissionProvider` 从 `sys_menu.api_pattern` 加载规则：多个模式逗号分隔，可带 `METHOD:` 前缀区分读写（如 `GET:/api/dict/**,POST:/api/dict/**` 分别落到 list/save 权限点）。**改权限=改菜单表数据，不发版。**
 - 平台菜单由 `PlatformInitializer.seedPlatformMenus` 幂等播种 api_pattern；新增受控端点必须同步补一条菜单 URL 规则——**严格模式下漏配会直接 403**，非严格模式下会「登录即可访问」形成权限缺口。
 - **禁止引入 actuator / 健康检查 / 指标暴露端点**（`/actuator/**` 等）：安全审计不允许，框架已移除 observability starter 及相关埋点；系统不对外暴露任何自带状态接口。
@@ -71,7 +71,7 @@ query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterc
 
 ## 4. 分层与模块边界
 
-- 能力下沉：可复用的通用能力放 `boot-scaffold`，matrix 只写业务实现与 SPI 实现。
+- 能力下沉：可复用的通用能力放 `matrix-boot`，matrix 只写业务实现与 SPI 实现。
 - 模块不过度拆分；数据权限等纯契约 / 算法留 `matrix-boot-common`，不额外建 core 模块。
 - 建表统一 Liquibase，JPA 实体只保留 `@Column(name=...)`，不写 `nullable` / `length`。
 - changelog 组织规范（includeAll 统一目录）：

@@ -30,7 +30,7 @@ matrix:
     seed-menus: true
 
 # 开启租户过滤
-scaffold:
+matrix-boot:
   tenant:
     enabled: true
   security:

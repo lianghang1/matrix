@@ -35,7 +35,7 @@ matrix:
       name: 平台管理员
     seed-menus: true
 
-scaffold:
+matrix-boot:
   tenant:
     enabled: true
   security:

@@ -6,6 +6,6 @@
 #
 # 该值在 profile 中写死 true，优先级高于 application.yml 的环境变量默认值，
 # 生产无法靠漏配 URL_PERMISSION_STRICT 退回 fail-open。
-scaffold:
+matrix-boot:
   security:
     url-permission-strict: true
