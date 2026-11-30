@@ -56,14 +56,17 @@ query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterc
 
 - matrix 只用 Spring Security 做**授权边界**：`SecurityFilterChain` + `anyRequest().authenticated()` 兜底、`@Anonymous` → permitAll、`TokenAuthenticationFilter` → `SecurityContextHolder`、`BCryptPasswordEncoder`、401/403 统一 JSON。
 
-### 3.1 授权：方法注解为主，URL 拦截为过渡双保险
+### 3.1 授权：权限码模式为主，URL 模式可选
 
 - **业务授权用 `@RequirePerm` 权限标识注解（强制）**，与芋道 / RuoYi 主流一致。URL 只做认证边界（`anyRequest().authenticated()`），不再承载业务授权。权限判断全局生效，与当前路由 / 菜单无关；同一权限点（如「选择用户列表」）可被多个业务界面复用，配一次即可。
 - `@RequirePerm` 在 `matrix-boot-starter-security`，注解与裁决拦截器同模块内聚。标注在 controller 类上（对整个类生效，含从 `BaseCrudController` 继承的方法）或方法上（覆盖类级）。`value` 多值默认 any-of，`mode=ALL` 为 all-of。`RequirePermInterceptor`（MVC HandlerInterceptor，不用 AOP）调用 `PermissionChecker.require/requireAll`，未登录 401、无权 403；`@Anonymous` 优先短路。**不用 AOP 切面**：避免全局 CGLIB 代理与 JDK 版本冲突，且只对 HTTP 接口生效、语义更准。
 - **继承 `BaseCrudController` 的权限标注范式（强制）**：基类五个端点标 `@CrudPermSlot(LIST/GET/SAVE/DELETE)` 声明槽位（显式映射，不靠方法名猜），子类 controller 类级标 `@CrudPerm(list/get/save/delete=权限码)` 按槽位声明各端点权限码——读写同权就四槽位填同一码（如 `UserController`），要分离就写 `save`/`delete` 不同的码（如 `CemeteryAreaController` 的 read/write）。为什么用槽位而不是方法名匹配：基类将来新增端点只需加枚举值 + 方法标槽位 + 子类补属性，拦截器不依赖方法名，重命名/扩展都不失效。**两套注解职责分清**：类级 `@RequirePerm` 兜底该 controller 的全部自定义端点（detail/resetPassword/assignRoles 等没标方法级注解的），`@CrudPerm` 只管五个 CRUD 槽位；拦截器优先级 = 方法级 `@RequirePerm` > 端点槽位 `@CrudPermSlot`+`@CrudPerm` > 类级 `@RequirePerm` > 放行。自定义动作（重置密码/分配角色/敏感明文）仍用方法级 `@RequirePerm` 单独标。禁止往基类塞权限判断代码或构造器传码——注解值必须编译期常量，命令式会从声明式退化为编程式。
 - **权限标识配置在菜单 F 类型权限项**（`sys_menu.permission`），通过 `sys_role_menu` 分配给角色。F 是纯权限项，界面按钮与全局权限都用 F；挂在菜单树下只为授权界面展示，勾选不获得父菜单权限。前端用框架已有的 `v-access:code="'platform:user:list'"` 指令控制按钮显隐——它判断 `accessStore.accessCodes`（登录时 `/me` 返回的全局 permissions 集），与当前路由无关，无需另造 `v-permission`。
-- **URL 拦截为过渡期双保险**：`UrlPermissionInterceptor` + `MenuUrlPermissionProvider`（`sys_menu.api_pattern`）暂与注解并行，防止注解漏标。新增受控端点**以加 `@RequirePerm` 为准**，api_pattern 仅作为存量兼容。待全量接口标注并验证后关闭 `UrlPermissionInterceptor`，清理 api_pattern 字段与播种逻辑。
-- `matrix-boot.security.url-permission-strict` 开关（默认 `false`）：过渡期内保持 `false`（仅注解鉴权，URL 未命中放行）；待 URL 拦截下线后该开关一并移除。无论取值 `@Anonymous` 与 `permit-urls` 始终放行。
+- **业务授权模式二选一（`matrix-boot.security.permission-mode`，默认 `code`）**：启动期一次性装配，一个系统约定用一种模式，两种授权不混用、不做运行时切换。
+  - `code`（默认，推荐）：只挂 `RequirePermInterceptor`，`@RequirePerm` / `@CrudPerm` 是唯一业务授权来源。
+  - `url`（可选，兜底无法加注解的遗留/三方接口）：只挂 `UrlPermissionInterceptor`，`UrlPermissionProvider`（业务实现 `MenuUrlPermissionProvider`，读 `sys_menu.api_pattern` → permission）是唯一来源；此模式下注解不读。
+  - 无论哪种模式，认证边界 `anyRequest().authenticated()` + `@Anonymous` + `permit-urls` 都生效，`PermissionChecker` Bean 始终保留（编程式 has/require 与脱敏豁免用）。
+- `matrix-boot.security.url-permission-strict`（默认 `false`）：仅 URL 模式下有意义——未命中任何规则的 URL 是否 403（fail-closed）。`code` 模式下该开关无效。无论取值 `@Anonymous` 与 `permit-urls` 始终放行。
 - **禁止引入 actuator / 健康检查 / 指标暴露端点**（`/actuator/**` 等）：安全审计不允许，框架已移除 observability starter 及相关埋点；系统不对外暴露任何自带状态接口。
 - 认证**动作**按业务实现（与芋道 ruoyi-vue-pro 同构，不用 `AuthenticationManager` / `DaoAuthenticationProvider` / 表单登录），但必须：
   - 多登录方式归一到统一的认证策略接口（`AuthenticationStrategy`），再走公用的登录装配 `LoginAssembler`。
