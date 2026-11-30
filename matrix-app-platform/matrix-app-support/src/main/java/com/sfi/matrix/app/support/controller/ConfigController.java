@@ -1,6 +1,7 @@
 package com.sfi.matrix.app.support.controller;
 
 import com.sfi.matrix.app.support.constant.SupportConstants;
+import com.sfi.matrix.boot.starter.security.permission.CrudPerm;
 import com.sfi.matrix.boot.starter.security.permission.RequirePerm;
 import com.sfi.matrix.boot.common.annotation.OperateLog;
 import com.sfi.matrix.app.support.dto.ConfigCreateRequest;
@@ -39,6 +40,7 @@ import java.util.List;
  * @author lianghang
  */
 @RequirePerm(SupportConstants.PERM_CONFIG)
+@CrudPerm(list = SupportConstants.PERM_CONFIG, get = SupportConstants.PERM_CONFIG, save = SupportConstants.PERM_CONFIG_SAVE, delete = SupportConstants.PERM_CONFIG_SAVE)
 @RestController
 @RequestMapping("/api/config")
 public class ConfigController extends BaseCrudController<SysConfig, ConfigCreateRequest, ConfigService> {

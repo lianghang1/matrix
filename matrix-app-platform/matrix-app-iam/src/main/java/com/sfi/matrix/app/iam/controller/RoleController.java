@@ -19,6 +19,7 @@ import com.sfi.matrix.boot.query.filter.QueryFilterX;
 import com.sfi.matrix.boot.query.plan.annotation.QueryPlanX;
 import com.sfi.matrix.boot.starter.security.identity.LoginContext;
 import com.sfi.matrix.boot.starter.crud.BaseCrudController;
+import com.sfi.matrix.boot.starter.security.permission.CrudPerm;
 import com.sfi.matrix.boot.starter.security.permission.RequirePerm;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -42,6 +43,7 @@ import javax.validation.Valid;
  * @author lianghang
  */
 @RequirePerm(IamConstants.PERM_ROLE)
+@CrudPerm(list = IamConstants.PERM_ROLE, get = IamConstants.PERM_ROLE, save = IamConstants.PERM_ROLE, delete = IamConstants.PERM_ROLE)
 @RestController
 @RequestMapping("/api/iam/role")
 @QueryPlanX({RoleListPlan.class})

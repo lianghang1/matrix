@@ -1,6 +1,7 @@
 package com.sfi.matrix.app.support.controller.dict;
 
 import com.sfi.matrix.app.support.constant.SupportConstants;
+import com.sfi.matrix.boot.starter.security.permission.CrudPerm;
 import com.sfi.matrix.boot.starter.security.permission.RequirePerm;
 import com.sfi.matrix.boot.common.annotation.OperateLog;
 import com.sfi.matrix.app.support.dto.DictOptionRequest;
@@ -29,6 +30,7 @@ import java.util.Map;
  * @author lianghang
  */
 @RequirePerm(SupportConstants.PERM_DICT)
+@CrudPerm(list = SupportConstants.PERM_DICT, get = SupportConstants.PERM_DICT, save = SupportConstants.PERM_DICT_SAVE, delete = SupportConstants.PERM_DICT_SAVE)
 @RestController
 @RequestMapping("/api/dict/option")
 public class DictOptionController extends BaseCrudController<SysDictOption, DictOptionRequest, DictOptionService> {

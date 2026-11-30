@@ -1,6 +1,7 @@
 package com.sfi.matrix.app.cemetery.controller;
 
 import com.sfi.matrix.app.cemetery.CemeteryConstants;
+import com.sfi.matrix.boot.starter.security.permission.CrudPerm;
 import com.sfi.matrix.boot.starter.security.permission.RequirePerm;
 import com.sfi.matrix.app.cemetery.dto.AreaMoveDto;
 import com.sfi.matrix.app.cemetery.dto.AreaSaveDto;
@@ -26,6 +27,7 @@ import java.util.List;
  * @author lianghang
  */
 @RequirePerm(CemeteryConstants.PERM_CEMETERY_READ)
+@CrudPerm(list = CemeteryConstants.PERM_CEMETERY_READ, get = CemeteryConstants.PERM_CEMETERY_READ, save = CemeteryConstants.PERM_CEMETERY_WRITE, delete = CemeteryConstants.PERM_CEMETERY_WRITE)
 @RestController
 @RequestMapping("/api/cemetery/area")
 public class CemeteryAreaController
