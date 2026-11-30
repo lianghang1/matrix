@@ -73,6 +73,16 @@ query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterc
   - 当前用户一律用 `LoginContext.current()`，禁止裸用 `SecurityContextHolder` 取业务身份。
   - `accountType` 由认证策略决定，禁止在 token 装配处写死覆盖。
 
+### 3.2 接口传输加解密（混合加密，按需开启）
+
+- **默认关闭**，配置 `matrix-boot.api-crypto.enabled=true` 才生效；私钥必须走环境变量 `API_CRYPTO_PRIVATE_KEY`（Base64 PKCS#8），禁止硬编码。
+- **双模式二选一**（`matrix-boot.api-crypto.mode`，默认 `annotation`）：`annotation` 默认不加密、标 `@ApiCrypto` 才加密；`global` 默认全加密、标 `@ApiCryptoIgnore` 才豁免（配合 `exclude-paths` 排除登录/静态等）。`@ApiCryptoIgnore` 优先级最高。
+- **混合加密**：客户端每次随机生成 16 字节对称 key → 非对称公钥加密后放进请求 `encKey` → 对称 key 加密内层载荷放进 `data`；服务端私钥解出 key，响应用**同一把 key** 加密 `R.data`，前端用原 key 解。非对称 `RSA`/`SM2`、对称 `AES-CBC`/`SM4-CBC` 可切（信创走 SM2+SM4），切换只改配置。
+- **报文结构**：请求外层 `{encKey, data}`（明文）；`data` 解密后 `{nonce, timestamp, body}`，`body` 才是业务 DTO。响应保持标准 `R{code,message,data,traceId}` 结构，`code/message/traceId` 明文、只有 `data` 是密文，解密后直接是业务对象。
+- **范围**：只做 JSON body（POST/PUT/PATCH/DELETE），GET / form / multipart 不参与；非 R 返回值、`data=null` 的失败响应不加密。
+- **失败处理**：判定要加密但 key 缺失/损坏/重放/时间戳越界 → 请求解密阶段抛 `BizException(CRYPTO_ERROR)`，全局返回明文 `R.fail()`，绝不静默降级把密文交给业务。
+- **通用工具**：`CryptoUtils`（starter-crypto）是无状态静态加解密入口——`encrypt/decrypt(algorithm,key,·)`、`asymmetricEncrypt/Decrypt(algorithm,base64Key,·)`、`generateSymmetricKey()`、`generateKeyPair(algorithm)`、`wrapPayload/unwrapPayload`。业务中任何需要加解密的地方直接用它，算法名作参数、不依赖容器；框架内部 Advice 也走它。线下生成密钥对用 `CryptoUtils.generateKeyPair("RSA"|"SM2")`，返回 `[私钥, 公钥]` Base64，公钥线下下发客户端。
+
 ## 4. 分层与模块边界
 
 - 能力下沉：可复用的通用能力放 `matrix-boot`，matrix 只写业务实现与 SPI 实现。
