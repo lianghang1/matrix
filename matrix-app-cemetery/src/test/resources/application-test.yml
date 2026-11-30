@@ -34,8 +34,6 @@ matrix-boot:
   crypto:
     type: AES
     key: test-only-crypto-key-for-cemetery
-  cache:
-    type: two-level
   web:
     access-log:
       enabled: false

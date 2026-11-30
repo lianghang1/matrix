@@ -84,3 +84,4 @@ query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterc
   - 该目录只放建表脚本，保持平铺（4.9.1 的 includeAll 不递归子目录，子目录会被静默忽略）；不要放 master 或中转 include 文件，避免自引用/重复加载。
   - 开发阶段改表结构：直接改建表脚本 + drop 库重建，不写 addColumn 增量脚本；投入生产后库不可删，才用新增 changeSet 做增量迁移。
 - starter 之间只允许单向无环依赖；出现「为用一个工具类而拖入整个 starter」时，拆出轻量 core 子模块供复用，不直接跨依赖。
+- **缓存抽象与 Redis 基建分离**：`starter-cache`（Spring Cache 两级实现，Caffeine L1 + Redis L2）与 `starter-redis`（RedisOps 薄门面 + SerialOps）是两个独立 starter。cache 对 `data-redis` 是 optional 依赖——Redis 在场走两级、缺席退化为纯 Caffeine，不强行绑定 Redis；需要两级缓存的业务须显式同时引入 `starter-cache` + `starter-redis`（后者提供 L2 的 `StringRedisTemplate`）。只用 RedisOps/SerialOps 的业务只引 `starter-redis`。

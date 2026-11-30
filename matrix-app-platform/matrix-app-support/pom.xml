@@ -39,7 +39,12 @@
             <groupId>com.sfi.matrix.boot</groupId>
             <artifactId>matrix-boot-starter-tenant</artifactId>
         </dependency>
-        <!-- 字典/参数读多写少：两级缓存（Caffeine L1 + Redis L2，随 starter-redis 提供） -->
+        <!-- 字典/参数读多写少：两级缓存（Caffeine L1 + Redis L2）。
+             cache 提供缓存抽象与两级装配，redis 提供 L2 所需的 StringRedisTemplate（cache 对 data-redis 是 optional，不传递） -->
+        <dependency>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-cache</artifactId>
+        </dependency>
         <dependency>
             <groupId>com.sfi.matrix.boot</groupId>
             <artifactId>matrix-boot-starter-redis</artifactId>
