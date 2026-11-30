@@ -60,6 +60,7 @@ query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterc
 
 - **业务授权用 `@RequirePerm` 权限标识注解（强制）**，与芋道 / RuoYi 主流一致。URL 只做认证边界（`anyRequest().authenticated()`），不再承载业务授权。权限判断全局生效，与当前路由 / 菜单无关；同一权限点（如「选择用户列表」）可被多个业务界面复用，配一次即可。
 - `@RequirePerm` 在 `matrix-boot-starter-security`，注解与裁决拦截器同模块内聚。标注在 controller 类上（对整个类生效，含从 `BaseCrudController` 继承的方法）或方法上（覆盖类级）。`value` 多值默认 any-of，`mode=ALL` 为 all-of。`RequirePermInterceptor`（MVC HandlerInterceptor，不用 AOP）调用 `PermissionChecker.require/requireAll`，未登录 401、无权 403；`@Anonymous` 优先短路。**不用 AOP 切面**：避免全局 CGLIB 代理与 JDK 版本冲突，且只对 HTTP 接口生效、语义更准。
+- **继承 `BaseCrudController` 的权限标注范式**：基类五个端点不带注解，由子类 controller 标**类级** `@RequirePerm` 一次覆盖全部（读/写同权限码，如 `UserController`）。需读/写分离时，类级标"读"权限码，**覆盖 `save`/`delete` 方法**并标方法级"写"权限码（方法级优先，如 `ConfigController` 的 `PERM_CONFIG_SAVE`/`PERM_CONFIG_SECRET`）。禁止往基类塞权限钩子或动态映射——注解值必须编译期常量，那样会从声明式退化为编程式，得不偿失。
 - **权限标识配置在菜单 F 类型权限项**（`sys_menu.permission`），通过 `sys_role_menu` 分配给角色。F 是纯权限项，界面按钮与全局权限都用 F；挂在菜单树下只为授权界面展示，勾选不获得父菜单权限。前端用框架已有的 `v-access:code="'platform:user:list'"` 指令控制按钮显隐——它判断 `accessStore.accessCodes`（登录时 `/me` 返回的全局 permissions 集），与当前路由无关，无需另造 `v-permission`。
 - **URL 拦截为过渡期双保险**：`UrlPermissionInterceptor` + `MenuUrlPermissionProvider`（`sys_menu.api_pattern`）暂与注解并行，防止注解漏标。新增受控端点**以加 `@RequirePerm` 为准**，api_pattern 仅作为存量兼容。待全量接口标注并验证后关闭 `UrlPermissionInterceptor`，清理 api_pattern 字段与播种逻辑。
 - `matrix-boot.security.url-permission-strict` 开关（默认 `false`）：过渡期内保持 `false`（仅注解鉴权，URL 未命中放行）；待 URL 拦截下线后该开关一并移除。无论取值 `@Anonymous` 与 `permit-urls` 始终放行。
