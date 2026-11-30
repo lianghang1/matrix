@@ -39,10 +39,10 @@
             <groupId>com.sfi.matrix.boot</groupId>
             <artifactId>matrix-boot-starter-tenant</artifactId>
         </dependency>
-        <!-- 字典/参数读多写少：两级缓存（Caffeine L1 + Redis L2） -->
+        <!-- 字典/参数读多写少：两级缓存（Caffeine L1 + Redis L2，随 starter-redis 提供） -->
         <dependency>
             <groupId>com.sfi.matrix.boot</groupId>
-            <artifactId>matrix-boot-starter-cache</artifactId>
+            <artifactId>matrix-boot-starter-redis</artifactId>
         </dependency>
         <!-- 敏感参数（如支付密钥）选择性存储加密：DataCipher SPI -->
         <dependency>
@@ -74,11 +74,6 @@
         </dependency>
 
         <!-- ===== 测试 ===== -->
-        <dependency>
-            <groupId>com.sfi.matrix.boot</groupId>
-            <artifactId>matrix-boot-starter-redis</artifactId>
-            <scope>test</scope>
-        </dependency>
         <dependency>
             <groupId>com.sfi.matrix.boot</groupId>
             <artifactId>matrix-boot-starter-test</artifactId>
