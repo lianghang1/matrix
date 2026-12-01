@@ -316,4 +316,57 @@
         </addColumn>
     </changeSet>
 
+    <!-- 统一访问日志：一次 HTTP 请求一条，框架层采集、业务层落库（AccessLogRecorder）。 -->
+    <changeSet id="20261201-01" author="lianghang">
+        <createTable tableName="sys_access_log" remarks="统一访问日志（全量请求，含失败）">
+            <column name="id" type="BIGINT"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="trace_id" type="VARCHAR(64)" remarks="链路追踪ID"/>
+            <column name="user_id" type="BIGINT" remarks="账号ID（匿名为空）"/>
+            <column name="username" type="VARCHAR(64)"/>
+            <column name="user_type" type="VARCHAR(32)" remarks="OPERATOR/MEMBER/APP"/>
+            <column name="tenant_id" type="VARCHAR(64)"/>
+            <column name="request_method" type="VARCHAR(16)"/>
+            <column name="request_uri" type="VARCHAR(512)"/>
+            <column name="query_string" type="VARCHAR(1000)" remarks="query（已脱敏截断）"/>
+            <column name="request_body" type="CLOB" remarks="入参快照（已脱敏截断，原文不落库）"/>
+            <column name="request_body_truncated" type="BOOLEAN" defaultValueBoolean="false"/>
+            <column name="client_ip" type="VARCHAR(64)"/>
+            <column name="ip_region" type="VARCHAR(128)"/>
+            <column name="user_agent" type="VARCHAR(512)"/>
+            <column name="browser" type="VARCHAR(64)"/>
+            <column name="os" type="VARCHAR(64)"/>
+            <column name="device_id" type="VARCHAR(128)"/>
+            <column name="http_status" type="INT"/>
+            <column name="result_code" type="INT" remarks="R.code，非R响应为空"/>
+            <column name="result_msg" type="VARCHAR(255)"/>
+            <column name="success" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="error_msg" type="VARCHAR(1000)"/>
+            <column name="error_stack" type="CLOB" remarks="异常堆栈（已脱敏截断）"/>
+            <column name="response_body" type="CLOB" remarks="响应快照（已脱敏截断）"/>
+            <column name="response_body_truncated" type="BOOLEAN" defaultValueBoolean="false"/>
+            <column name="module" type="VARCHAR(64)"/>
+            <column name="operation" type="VARCHAR(128)"/>
+            <column name="begin_time" type="DATETIME"/>
+            <column name="end_time" type="DATETIME"/>
+            <column name="duration_ms" type="BIGINT"/>
+            <column name="create_time" type="DATETIME"><constraints nullable="false"/></column>
+            <column name="update_time" type="DATETIME"/>
+            <column name="create_by" type="VARCHAR(64)"/>
+            <column name="update_by" type="VARCHAR(64)"/>
+            <column name="deleted" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+        </createTable>
+        <createIndex tableName="sys_access_log" indexName="idx_access_log_trace">
+            <column name="trace_id"/>
+        </createIndex>
+        <createIndex tableName="sys_access_log" indexName="idx_access_log_user">
+            <column name="user_id"/>
+        </createIndex>
+        <createIndex tableName="sys_access_log" indexName="idx_access_log_time">
+            <column name="begin_time"/>
+        </createIndex>
+        <createIndex tableName="sys_access_log" indexName="idx_access_log_uri">
+            <column name="request_uri"/>
+        </createIndex>
+    </changeSet>
+
 </databaseChangeLog>

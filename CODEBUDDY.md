@@ -80,8 +80,20 @@ query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterc
 - **混合加密**：客户端每次随机生成 16 字节对称 key → 非对称公钥加密后放进请求 `encKey` → 对称 key 加密内层载荷放进 `data`；服务端私钥解出 key，响应用**同一把 key** 加密 `R.data`，前端用原 key 解。非对称 `RSA`/`SM2`、对称 `AES-CBC`/`SM4-CBC` 可切（信创走 SM2+SM4），切换只改配置。
 - **报文结构**：请求外层 `{encKey, data}`（明文）；`data` 解密后 `{nonce, timestamp, body}`，`body` 才是业务 DTO。响应保持标准 `R{code,message,data,traceId}` 结构，`code/message/traceId` 明文、只有 `data` 是密文，解密后直接是业务对象。
 - **范围**：只做 JSON body（POST/PUT/PATCH/DELETE），GET / form / multipart 不参与；非 R 返回值、`data=null` 的失败响应不加密。
-- **失败处理**：判定要加密但 key 缺失/损坏/重放/时间戳越界 → 请求解密阶段抛 `BizException(CRYPTO_ERROR)`，全局返回明文 `R.fail()`，绝不静默降级把密文交给业务。
-- **通用工具**：`CryptoUtils`（starter-crypto）是无状态静态加解密入口——`encrypt/decrypt(algorithm,key,·)`、`asymmetricEncrypt/Decrypt(algorithm,base64Key,·)`、`generateSymmetricKey()`、`generateKeyPair(algorithm)`、`wrapPayload/unwrapPayload`。业务中任何需要加解密的地方直接用它，算法名作参数、不依赖容器；框架内部 Advice 也走它。线下生成密钥对用 `CryptoUtils.generateKeyPair("RSA"|"SM2")`，返回 `[私钥, 公钥]` Base64，公钥线下下发客户端。
+- **失败处理**：判定要加密但 key 缺失/损坏/重放/时间戳越界 → 请求解密阶段抛 `BizException(CRYPTO_ERROR)`，Filter 自行写回明文 `R.fail(CRYPTO_ERROR)`（解密失败发生在 DispatcherServlet 之前，全局异常处理器够不到），绝不静默降级把密文交给业务；同时该失败请求也会落一条访问日志。
+- **落点在 Filter（非 Advice）**：加解密实现为 `ApiCryptoFilter`（starter-security），order = `FilterOrder.API_CRYPTO`，排在 `AccessLogFilter` **之前**——保证访问日志读到的是解密后的明文 body 与加密前的明文响应。Filter 阶段用 `RequestMappingHandlerMapping.getHandler(request)` 解析 `HandlerMethod` 判定 `@ApiCrypto`/`@ApiCryptoIgnore`（拿不到 MethodParameter），global 模式按 requestURI 匹配 `exclude-paths`。
+- **通用工具**：`CryptoUtils`（starter-crypto）是无状态静态加解密入口——`encrypt/decrypt(algorithm,key,·)`、`asymmetricEncrypt/Decrypt(algorithm,base64Key,·)`、`generateSymmetricKey()`、`generateKeyPair(algorithm)`、`wrapPayload/unwrapPayload`。业务中任何需要加解密的地方直接用它，算法名作参数、不依赖容器；框架内部 Filter 也走它。线下生成密钥对用 `CryptoUtils.generateKeyPair("RSA"|"SM2")`，返回 `[私钥, 公钥]` Base64，公钥线下下发客户端。
+
+### 3.3 统一访问日志（一次请求一条，全量落库）
+
+- **载体**：`sys_access_log` 表，一次 HTTP 请求一条，覆盖成功、业务失败、参数校验失败、权限拒绝、解密失败——弥补旧 AOP 切面只记进入 controller 方法的缺口。
+- **采集**：`AccessLogFilter`（starter-web），order = `FilterOrder.ACCESS_LOG`，夹在 `ApiCryptoFilter` 解密之后、加密之前，读写都是**明文**（与旧 AOP 口径一致）。用 `ContentCachingRequestWrapper/ResponseWrapper` 缓存 body，finally 统一采集，不吞流、不影响业务。
+- **落库解耦**：框架只定义 `AccessLogRecord`（采集 POJO）+ `AccessLogRecorder`（扩展点接口），不依赖业务实体；业务仓 `AccessLogRecorderImpl` 实现落库到 `sys_access_log`，异步提交 `matrixAsyncExecutor`、全程吞异常。缺席实现时退化为一行纲要级文件日志。
+- **身份桥接**：认证成功后 `TokenAuthenticationFilter` 把 `LoginUser` 快照写入 request attribute（`AccessLogAttributes.IDENTITY`，`AccessIdentity`），访问日志 Filter 从 attribute 读——Filter 后置时 `LoginContext` 已清理，request attribute 才是稳定载体。异常同理（`GlobalExceptionHandler` 写 `SYSTEM_EXCEPTION`）。
+- **字段集**：traceId / userId / username / userType / tenantId / method / uri / query / 入参 / IP+归属地 / UA→browser·os / deviceId / httpStatus / resultCode / resultMsg / success / errorMsg·stack / 响应 / module·operation / 起止时间·耗时。
+- **安全边界**：入参/响应/异常/query 一律过 `AccessLogSanitizer` 脱敏（password/token/secret 等）+ 截断（body 上限 64KB、堆栈 32KB），原文不落库；文件下载/SSE/multipart/静态资源跳过 body 采集。
+- **配置**：`matrix-boot.web.access-log-filter-enabled`（默认 true）、`access-log-record-body`（默认 true）、`access-log-exclude-urls`。旧的 `TraceIdFilter` START 行与 `AccessLogAspect` 文件 END 行仍保留，作为轻量到达性证明；完整画像以 `sys_access_log` 为准。
+- **表定位**：`sys_access_log` 不加租户 `@Filter`（平台级全量审计，匿名请求与跨租户排查都要能查；且异步落库无登录上下文），tenantId 仅作普通字段记录，同 `SysLoginLog` 先例。
 
 ## 4. 分层与模块边界
 
