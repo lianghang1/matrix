@@ -6,10 +6,8 @@ import com.sfi.matrix.app.support.dto.ConfigCreateRequest;
 import com.sfi.matrix.app.support.dto.ConfigSecretRequest;
 import com.sfi.matrix.app.support.dto.ConfigUpdateRequest;
 import com.sfi.matrix.app.support.dto.ConfigVO;
-import com.sfi.matrix.app.support.dto.SecretCipher;
 import com.sfi.matrix.app.support.entity.SysConfig;
 import com.sfi.matrix.app.support.repository.SysConfigRepository;
-import com.sfi.matrix.boot.core.crypto.DataCipherHolder;
 import com.sfi.matrix.boot.core.exception.BizException;
 import com.sfi.matrix.boot.core.exception.GlobalErrorCode;
 import com.sfi.matrix.boot.data.jpa.service.BaseService;
@@ -24,11 +22,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 系统参数服务：CRUD + 平台默认兜底 + 分组 + 敏感值出口加密 + 缓存。
+ * 系统参数服务：CRUD + 平台默认兜底 + 分组 + 敏感值出口遮蔽 + 缓存。
  *
  * <p><b>敏感值口径</b>：DB 与内部 Service 全程明文——needEncrypt 项落库即明文，conflux provider
  * 等内部代码直接 {@code get()} 拿明文使用；只有对外 HTTP 出口（{@link ConfigVO}）才把敏感值
- * 加密成 {@link SecretCipher} 密文对象。加密只在出口发生，不污染存储与内部读取。</p>
+ * 替换为固定占位符。是否敏感由 needEncrypt 字段表达，出口不暴露真实值、也不做无用加密。</p>
  *
  * <p><b>写入三段式</b>：{@link #create} 纯新增（业务键重复拒绝）定 needEncrypt 初值；
  * {@link #update} 改基础信息与非敏感值、绝不碰 needEncrypt；{@link #updateSecret} 是改敏感值和
@@ -188,7 +186,7 @@ public class ConfigService extends BaseService<SysConfig> {
 
     // ==================== 对外出口：加密成密文对象 ====================
 
-    /** 明文实体 → 对外视图：敏感值加密成 {@link SecretCipher}，非敏感值原样明文。 */
+    /** 明文实体 → 对外视图：敏感值替换为占位符，非敏感值原样明文。 */
     public ConfigVO toVO(SysConfig src) {
         ConfigVO vo = new ConfigVO();
         vo.setId(src.getId());
@@ -203,20 +201,17 @@ public class ConfigService extends BaseService<SysConfig> {
         vo.setCreateBy(src.getCreateBy());
         vo.setUpdateBy(src.getUpdateBy());
         vo.setConfigValue(Boolean.TRUE.equals(src.getNeedEncrypt())
-                ? encrypt(src.getConfigValue()) : src.getConfigValue());
+                ? SupportConstants.SECRET_PLACEHOLDER : src.getConfigValue());
         return vo;
     }
 
-    /** 单值出口：敏感返回密文对象、非敏感返回明文字符串。 */
+    /** 单值出口：敏感返回占位符、非敏感返回明文字符串。 */
     public Object valueOf(SysConfig src) {
         if (src == null) {
             return null;
         }
-        return Boolean.TRUE.equals(src.getNeedEncrypt()) ? encrypt(src.getConfigValue()) : src.getConfigValue();
-    }
-
-    private static SecretCipher encrypt(String plain) {
-        return new SecretCipher(true, plain == null ? null : DataCipherHolder.get().encrypt(plain));
+        return Boolean.TRUE.equals(src.getNeedEncrypt())
+                ? SupportConstants.SECRET_PLACEHOLDER : src.getConfigValue();
     }
 
     // ==================== 内部工具 ====================

@@ -267,12 +267,11 @@ class SupportEndToEndTest {
         apiKey.put("configValue", plainApiKey);
         apiKey.put("needEncrypt", true);
         JsonNode saved = ok(postJson("/api/config/create", apiKey, adminToken));
-        assertTrue(saved.path("needEncrypt").asBoolean());
-        // create 出口即加密：configValue 是密文对象，不是明文
-        JsonNode cipherOut = saved.path("configValue");
-        assertTrue(cipherOut.path("encrypted").asBoolean(), "敏感值出口应为密文对象");
-        assertTrue(cipherOut.has("cipher") && cipherOut.path("cipher").asText().length() > 0);
-        assertNotEquals(plainApiKey, cipherOut.path("cipher").asText(), "出口不应为明文");
+        assertTrue(saved.path("needEncrypt").asBoolean(), "needEncrypt 标志应随出口返回");
+        // create 出口即遮蔽：configValue 是固定占位符，不是明文
+        String masked = saved.path("configValue").asText();
+        assertEquals("******", masked, "敏感值出口应为占位符");
+        assertNotEquals(plainApiKey, masked, "出口不应为明文");
         String id = saved.path("id").asText();
         String tid = saved.path("tenantId").asText();
 
@@ -282,38 +281,41 @@ class SupportEndToEndTest {
                 .orElseThrow(() -> new NoSuchElementException()).getConfigValue();
         assertEquals(plainApiKey, dbRaw, "DB 应存明文，内部可直接读取");
 
-        // 2) GET /get 详情出口为密文对象
+        // 2) GET /get 详情出口为占位符 + needEncrypt 标志
         MvcResult detail = mockMvc.perform(get("/api/config/get").param("id", id)
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk()).andReturn();
-        assertTrue(ok(detail).path("configValue").path("encrypted").asBoolean());
+        JsonNode detailData = ok(detail);
+        assertTrue(detailData.path("needEncrypt").asBoolean());
+        assertEquals("******", detailData.path("configValue").asText());
 
-        // 3) GET /list 列表敏感值为密文对象
+        // 3) GET /list 列表敏感值为占位符
         MvcResult page = mockMvc.perform(get("/api/config/list")
                         .param("pageNum", "1").param("pageSize", "50")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk()).andReturn();
-        boolean foundSecretCipher = false;
+        boolean foundMaskedSecret = false;
         for (JsonNode item : ok(page).path("list")) {
             if ("apiKey".equals(item.path("configKey").asText())) {
-                foundSecretCipher = item.path("configValue").path("encrypted").asBoolean();
+                assertTrue(item.path("needEncrypt").asBoolean());
+                foundMaskedSecret = "******".equals(item.path("configValue").asText());
             }
         }
-        assertTrue(foundSecretCipher, "列表敏感值应为密文对象");
+        assertTrue(foundMaskedSecret, "列表敏感值应为占位符");
 
-        // 4) /value 与 /values 出口同样加密
+        // 4) /value 与 /values 出口同样遮蔽
         MvcResult got = mockMvc.perform(get("/api/config/value")
                         .param("group", "wechat.pay").param("configKey", "apiKey")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk()).andReturn();
-        assertTrue(ok(got).path("encrypted").asBoolean(), "取值端点敏感值应为密文对象");
+        assertEquals("******", ok(got).asText(), "取值端点敏感值应为占位符");
         MvcResult group = mockMvc.perform(get("/api/config/values")
                         .param("group", "wechat.pay")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk()).andReturn();
         for (JsonNode item : ok(group)) {
             if ("apiKey".equals(item.path("configKey").asText())) {
-                assertTrue(item.path("configValue").path("encrypted").asBoolean());
+                assertEquals("******", item.path("configValue").asText());
             }
         }
 
@@ -321,7 +323,7 @@ class SupportEndToEndTest {
         MvcResult secret = mockMvc.perform(get("/api/config/secret").param("id", id)
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk()).andReturn();
-        assertEquals(plainApiKey, ok(secret).asText(), "/secret 应返回解密明文");
+        assertEquals(plainApiKey, ok(secret).asText(), "/secret 应返回明文");
 
         // 6) /update 传敏感值应被拒绝，且不改 sensitive
         Map<String, Object> badUpdate = new HashMap<>();
@@ -330,12 +332,12 @@ class SupportEndToEndTest {
         assertTrue(failCode(postJson("/api/config/update", badUpdate, adminToken),
                 "/update 不得改敏感值") != 0, "敏感值拒绝应返回非零业务码");
 
-        // 7) POST /secret 改值（明文提交），DB 落明文，出口仍密文
+        // 7) POST /secret 改值（明文提交），DB 落明文，出口仍占位符
         Map<String, Object> secretReq = new HashMap<>();
         secretReq.put("id", Long.valueOf(id));
         secretReq.put("configValue", "wechat-api-v3-key-updated-654321");
         JsonNode changed = ok(postJson("/api/config/secret", secretReq, adminToken));
-        assertTrue(changed.path("configValue").path("encrypted").asBoolean());
+        assertEquals("******", changed.path("configValue").asText());
         assertEquals("wechat-api-v3-key-updated-654321", configRepository
                 .findByTenantIdAndConfigGroupAndConfigKeyAndDeletedFalse(tid, "wechat.pay", "apiKey")
                 .orElseThrow(() -> new NoSuchElementException()).getConfigValue(), "/secret 改值应明文落库");

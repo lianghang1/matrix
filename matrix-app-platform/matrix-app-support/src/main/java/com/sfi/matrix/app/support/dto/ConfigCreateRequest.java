@@ -5,8 +5,8 @@ import javax.validation.constraints.NotBlank;
 /**
  * 参数新增请求（纯新增，业务键重复则拒绝，不做覆盖）。
  *
- * <p>configValue 只收明文字符串；sensitive 在此定初值。敏感值也以明文传入，
- * 落库即明文，对外读取时才加密成 {@link SecretCipher}。</p>
+ * <p>configValue 只收明文字符串；needEncrypt 在此定初值。敏感值也以明文传入，
+ * 落库即明文，对外读取时以占位符遮蔽。</p>
  *
  * @author lianghang
  */

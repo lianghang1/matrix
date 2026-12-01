@@ -32,10 +32,11 @@ import java.util.List;
 /**
  * 系统参数接口。
  *
- * <p>读端点（基类 list/get + value/values/secret）敏感值出口一律经
- * {@link ConfigService#toVO} / {@link ConfigService#valueOf} 加密成密文对象；只有 GET /secret
- * 返回明文。写端点拆成 create（纯新增）/update（基础信息，不碰 sensitive）/secret（敏感值与
- * 标志，独立权限+审计）/delete，基类 save 已覆盖为拒绝。</p>
+ * <p>读端点（基类 list/get + value/values）敏感值出口一律经
+ * {@link ConfigService#toVO} / {@link ConfigService#valueOf} 替换为占位符（真实值由
+ * needEncrypt 字段表达是否敏感）；只有 GET /secret 返回明文（独立权限+审计）。写端点拆成
+ * create（纯新增）/update（基础信息，不碰 sensitive）/secret（敏感值与标志，独立权限+审计）
+ * /delete，基类 save 已覆盖为拒绝。</p>
  *
  * @author lianghang
  */
@@ -96,14 +97,14 @@ public class ConfigController extends BaseCrudController<SysConfig, ConfigCreate
         return super.delete(req);
     }
 
-    /** 详情出口加密：经基类 detailOf 钩子转对外视图，不覆盖 get 签名。 */
+    /** 详情出口遮蔽敏感值：经基类 detailOf 钩子转对外视图，不覆盖 get 签名。 */
     @Override
     protected Object detailOf(SysConfig entity) {
         return service.toVO(entity);
     }
 
     /**
-     * 列表出口加密：基类 page 走 QueryUtilsX 返回明文实体，这里整体转成对外视图。
+     * 列表出口遮蔽敏感值：基类 page 走 QueryUtilsX 返回明文实体，这里整体转成对外视图。
      */
     @Override
     protected PageResult<?> rewriteList(PageResult<?> result) {
@@ -119,7 +120,7 @@ public class ConfigController extends BaseCrudController<SysConfig, ConfigCreate
     }
 
     /**
-     * 单值取值：group 可选（空走 DEFAULT），敏感值返回密文对象、非敏感返回明文。
+     * 单值取值：group 可选（空走 DEFAULT），敏感值返回占位符、非敏感返回明文。
      * 例：/value?configKey=apiKey&group=wechat.pay
      */
     @GetMapping("/value")

@@ -24,6 +24,8 @@ public final class SupportConstants {
     public static final String CACHE_CONFIG_GROUP = "support:configGroup";
     /** 默认配置分组（未指定 group 的参数归此组） */
     public static final String CONFIG_GROUP_DEFAULT = "DEFAULT";
+    /** 敏感参数对外占位符：出口不暴露真实值，是否敏感由 needEncrypt 字段判定 */
+    public static final String SECRET_PLACEHOLDER = "******";
 
     // ===== 平台管理权限点 sys_menu.permission（URL 权限拦截用）=====
     /** 字典管理（读：列表/详情/选项） */

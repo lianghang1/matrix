@@ -31,9 +31,6 @@ matrix:
 matrix-boot:
   tenant:
     enabled: true
-  crypto:
-    type: AES
-    key: test-only-crypto-key-for-cemetery
   web:
     access-log:
       enabled: false
