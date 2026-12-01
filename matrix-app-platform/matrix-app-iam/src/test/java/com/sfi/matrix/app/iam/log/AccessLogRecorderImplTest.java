@@ -56,8 +56,6 @@ class AccessLogRecorderImplTest {
         r.setResultMsg("成功");
         r.setSuccess(Boolean.TRUE);
         r.setResponseBody("{\"code\":0}");
-        r.setModule("iam");
-        r.setOperation("saveUser");
         r.setBeginTime(now);
         r.setEndTime(now.plusSeconds(1));
         r.setDurationMs(1000L);
@@ -84,8 +82,6 @@ class AccessLogRecorderImplTest {
         assertEquals(200, e.getHttpStatus());
         assertEquals(0, e.getResultCode());
         assertEquals(Boolean.TRUE, e.getSuccess());
-        assertEquals("iam", e.getModule());
-        assertEquals("saveUser", e.getOperation());
         assertEquals(now, e.getBeginTime());
         assertEquals(1000L, e.getDurationMs());
         assertEquals("zhangsan", e.getCreateBy());

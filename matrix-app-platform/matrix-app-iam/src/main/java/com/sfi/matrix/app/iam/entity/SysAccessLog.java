@@ -97,12 +97,6 @@ public class SysAccessLog extends BaseEntity {
     @Column(name = "response_body_truncated")
     private Boolean responseBodyTruncated = Boolean.FALSE;
 
-    @Column(name = "module")
-    private String module;
-
-    @Column(name = "operation")
-    private String operation;
-
     @Column(name = "begin_time")
     private LocalDateTime beginTime;
 
@@ -163,10 +157,6 @@ public class SysAccessLog extends BaseEntity {
     public void setResponseBody(String responseBody) { this.responseBody = responseBody; }
     public Boolean getResponseBodyTruncated() { return responseBodyTruncated; }
     public void setResponseBodyTruncated(Boolean responseBodyTruncated) { this.responseBodyTruncated = responseBodyTruncated; }
-    public String getModule() { return module; }
-    public void setModule(String module) { this.module = module; }
-    public String getOperation() { return operation; }
-    public void setOperation(String operation) { this.operation = operation; }
     public LocalDateTime getBeginTime() { return beginTime; }
     public void setBeginTime(LocalDateTime beginTime) { this.beginTime = beginTime; }
     public LocalDateTime getEndTime() { return endTime; }

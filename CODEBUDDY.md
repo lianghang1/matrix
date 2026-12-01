@@ -80,17 +80,17 @@ query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterc
 - **混合加密**：客户端每次随机生成 16 字节对称 key → 非对称公钥加密后放进请求 `encKey` → 对称 key 加密内层载荷放进 `data`；服务端私钥解出 key，响应用**同一把 key** 加密 `R.data`，前端用原 key 解。非对称 `RSA`/`SM2`、对称 `AES-CBC`/`SM4-CBC` 可切（信创走 SM2+SM4），切换只改配置。
 - **报文结构**：请求外层 `{encKey, data}`（明文）；`data` 解密后 `{nonce, timestamp, body}`，`body` 才是业务 DTO。响应保持标准 `R{code,message,data,traceId}` 结构，`code/message/traceId` 明文、只有 `data` 是密文，解密后直接是业务对象。
 - **范围**：只做 JSON body（POST/PUT/PATCH/DELETE），GET / form / multipart 不参与；非 R 返回值、`data=null` 的失败响应不加密。
-- **失败处理**：判定要加密但 key 缺失/损坏/重放/时间戳越界 → 请求解密阶段抛 `BizException(CRYPTO_ERROR)`，Filter 自行写回明文 `R.fail(CRYPTO_ERROR)`（解密失败发生在 DispatcherServlet 之前，全局异常处理器够不到），绝不静默降级把密文交给业务；同时该失败请求也会落一条访问日志。
-- **落点在 Filter（非 Advice）**：加解密实现为 `ApiCryptoFilter`（starter-security），order = `FilterOrder.API_CRYPTO`，排在 `AccessLogFilter` **之前**——保证访问日志读到的是解密后的明文 body 与加密前的明文响应。Filter 阶段用 `RequestMappingHandlerMapping.getHandler(request)` 解析 `HandlerMethod` 判定 `@ApiCrypto`/`@ApiCryptoIgnore`（拿不到 MethodParameter），global 模式按 requestURI 匹配 `exclude-paths`。
+- **失败处理**：判定要加密但 key 缺失/损坏/重放/时间戳越界 → 请求解密阶段抛 `BizException(CRYPTO_ERROR)`，Filter 自行写回明文 `R.fail(CRYPTO_ERROR)`（解密失败发生在 DispatcherServlet 之前，全局异常处理器够不到），绝不静默降级把密文交给业务；同时写 `SYSTEM_EXCEPTION` attribute，由外层访问日志统一落库。
+- **落点在 Filter（非 Advice）**：加解密实现为 `ApiCryptoFilter`（starter-security），order = `FilterOrder.API_CRYPTO`，排在 `AccessLogFilter` **之后**（被其包住）。明文不靠 Filter 嵌套顺序传递，而是解密成功后写 `PLAIN_REQUEST_BODY`（byte[]）、加密前写 `PLAIN_RESPONSE_BODY`（String）到 request attribute，供外层访问日志读取——这样加解密与日志解耦，且解密失败的请求也能被统一采集。Filter 阶段用 `RequestMappingHandlerMapping.getHandler(request)` 解析 `HandlerMethod` 判定 `@ApiCrypto`/`@ApiCryptoIgnore`（拿不到 MethodParameter），global 模式按 requestURI 匹配 `exclude-paths`。加解密 Filter 不依赖访问日志契约。
 - **通用工具**：`CryptoUtils`（starter-crypto）是无状态静态加解密入口——`encrypt/decrypt(algorithm,key,·)`、`asymmetricEncrypt/Decrypt(algorithm,base64Key,·)`、`generateSymmetricKey()`、`generateKeyPair(algorithm)`、`wrapPayload/unwrapPayload`。业务中任何需要加解密的地方直接用它，算法名作参数、不依赖容器；框架内部 Filter 也走它。线下生成密钥对用 `CryptoUtils.generateKeyPair("RSA"|"SM2")`，返回 `[私钥, 公钥]` Base64，公钥线下下发客户端。
 
 ### 3.3 统一访问日志（一次请求一条，全量落库）
 
 - **载体**：`sys_access_log` 表，一次 HTTP 请求一条，覆盖成功、业务失败、参数校验失败、权限拒绝、解密失败——弥补旧 AOP 切面只记进入 controller 方法的缺口。
-- **采集**：`AccessLogFilter`（starter-web），order = `FilterOrder.ACCESS_LOG`，夹在 `ApiCryptoFilter` 解密之后、加密之前，读写都是**明文**（与旧 AOP 口径一致）。用 `ContentCachingRequestWrapper/ResponseWrapper` 缓存 body，finally 统一采集，不吞流、不影响业务。
+- **采集**：`AccessLogFilter`（starter-web），order = `FilterOrder.ACCESS_LOG`，**最外层**包住加解密，任何到达 Servlet 的请求（含解密失败）都在 finally 统一采集。明文读 `PLAIN_REQUEST_BODY`/`PLAIN_RESPONSE_BODY` attribute（加解密侧写入），读不到回退到自身 `ContentCachingRequestWrapper/ResponseWrapper` 缓存（未加密请求）——与旧 AOP 口径一致，不吞流、不影响业务。
 - **落库解耦**：框架只定义 `AccessLogRecord`（采集 POJO）+ `AccessLogRecorder`（扩展点接口），不依赖业务实体；业务仓 `AccessLogRecorderImpl` 实现落库到 `sys_access_log`，异步提交 `matrixAsyncExecutor`、全程吞异常。缺席实现时退化为一行纲要级文件日志。
-- **身份桥接**：认证成功后 `TokenAuthenticationFilter` 把 `LoginUser` 快照写入 request attribute（`AccessLogAttributes.IDENTITY`，`AccessIdentity`），访问日志 Filter 从 attribute 读——Filter 后置时 `LoginContext` 已清理，request attribute 才是稳定载体。异常同理（`GlobalExceptionHandler` 写 `SYSTEM_EXCEPTION`）。
-- **字段集**：traceId / userId / username / userType / tenantId / method / uri / query / 入参 / IP+归属地 / UA→browser·os / deviceId / httpStatus / resultCode / resultMsg / success / errorMsg·stack / 响应 / module·operation / 起止时间·耗时。
+- **身份/异常桥接**：认证成功后 `IdentityContextSupport.applyUser(user, request)` 统一写 `LoginContext`/`SecurityContext` 与身份快照 attribute（`AccessLogAttributes.IDENTITY`，`AccessIdentity`）；访问日志 Filter 从 attribute 读——Filter 后置时 `LoginContext` 已清理，request attribute 才是稳定载体。业务异常由 `GlobalExceptionHandler` 写 `SYSTEM_EXCEPTION`、解密失败由 `ApiCryptoFilter` 写同一 attribute。
+- **字段集**：traceId / userId / username / userType / tenantId / method / uri / query / 入参 / IP+归属地 / UA→browser·os / deviceId / httpStatus / resultCode / resultMsg / success / errorMsg·stack / 响应 / 起止时间·耗时。（module/operation 属操作日志语义，访问日志不采集。）
 - **安全边界**：入参/响应/异常/query 一律过 `AccessLogSanitizer` 脱敏（password/token/secret 等）+ 截断（body 上限 64KB、堆栈 32KB），原文不落库；文件下载/SSE/multipart/静态资源跳过 body 采集。
 - **配置**：`matrix-boot.web.access-log-filter-enabled`（默认 true）、`access-log-record-body`（默认 true）、`access-log-exclude-urls`。旧的 `TraceIdFilter` START 行与 `AccessLogAspect` 文件 END 行仍保留，作为轻量到达性证明；完整画像以 `sys_access_log` 为准。
 - **表定位**：`sys_access_log` 不加租户 `@Filter`（平台级全量审计，匿名请求与跨租户排查都要能查；且异步落库无登录上下文），tenantId 仅作普通字段记录，同 `SysLoginLog` 先例。
@@ -108,6 +108,6 @@ query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterc
   - 各模块把建表脚本放自己 `src/main/resources/db/changelog/`，打包后 classpath 合并为同一目录；宿主 `master.xml` 仅一行 `<includeAll path="db/changelog/"/>`，新增模块只丢脚本、master 永不改。
   - 文件名按「模块内序号递增、跨模块独立」：`001-iam-schema.xml`、`002-iam-schema.xml`、`001-support-schema.xml`；同模块靠序号保证有序，跨模块禁止外键依赖（各自为政，互不写对方表）。includeAll 按完整文件名字典序加载，序号务必补零对齐。
   - 该目录只放建表脚本，保持平铺（4.9.1 的 includeAll 不递归子目录，子目录会被静默忽略）；不要放 master 或中转 include 文件，避免自引用/重复加载。
-  - 开发阶段改表结构：直接改建表脚本 + drop 库重建，不写 addColumn 增量脚本；投入生产后库不可删，才用新增 changeSet 做增量迁移。
+  - **开发阶段：每个模块只保留一份建表脚本（如 `001-iam-schema.xml`），表结构变更一律直接改这份脚本的 `createTable` + drop 库重建，禁止新增 `addColumn` 增量 changeSet、禁止堆多份脚本**；只有真正投入生产、库不可删后，才用新增 changeSet 做增量迁移。
 - starter 之间只允许单向无环依赖；出现「为用一个工具类而拖入整个 starter」时，拆出轻量 core 子模块供复用，不直接跨依赖。
 - **缓存抽象与 Redis 基建分离**：`starter-cache`（Spring Cache 两级实现，Caffeine L1 + Redis L2）与 `starter-redis`（RedisOps 薄门面 + SerialOps）是两个独立 starter。cache 对 `data-redis` 是 optional 依赖——Redis 在场走两级、缺席退化为纯 Caffeine，不强行绑定 Redis；需要两级缓存的业务须显式同时引入 `starter-cache` + `starter-redis`（后者提供 L2 的 `StringRedisTemplate`）。只用 RedisOps/SerialOps 的业务只引 `starter-redis`。

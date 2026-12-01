@@ -189,6 +189,7 @@
             <column name="role_type" type="VARCHAR(32)" defaultValue="NORMAL" remarks="PLATFORM_ADMIN/TENANT_ADMIN/NORMAL"><constraints nullable="false"/></column>
             <column name="sort_no" type="INT"/>
             <column name="built_in" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="status" type="INT" defaultValueNumeric="1" remarks="1启用 0停用"><constraints nullable="false"/></column>
             <column name="data_scope" type="VARCHAR(32)" defaultValue="ALL" remarks="数据范围:ALL/DEPT_CUSTOM/DEPT_ONLY/DEPT_AND_CHILD/SELF"><constraints nullable="false"/></column>
             <column name="data_scope_dept_ids" type="VARCHAR(255)" remarks="指定部门(DEPT_CUSTOM用),逗号分隔部门ID"/>
             <column name="remark" type="VARCHAR(255)"/>
@@ -307,17 +308,7 @@
         </createIndex>
     </changeSet>
 
-    <!-- 投产增量：sys_role 增加 status 列（对应角色启用/停用）。原 20261121-09 建表脚本保持不变，避免已执行 changeset 的 checksum 变化。 -->
-    <changeSet id="20261128-01" author="lianghang">
-        <addColumn tableName="sys_role">
-            <column name="status" type="INT" defaultValueNumeric="1" remarks="1启用 0停用">
-                <constraints nullable="false"/>
-            </column>
-        </addColumn>
-    </changeSet>
-
-    <!-- 统一访问日志：一次 HTTP 请求一条，框架层采集、业务层落库（AccessLogRecorder）。 -->
-    <changeSet id="20261201-01" author="lianghang">
+    <changeSet id="20261121-14" author="lianghang">
         <createTable tableName="sys_access_log" remarks="统一访问日志（全量请求，含失败）">
             <column name="id" type="BIGINT"><constraints primaryKey="true" nullable="false"/></column>
             <column name="trace_id" type="VARCHAR(64)" remarks="链路追踪ID"/>
@@ -344,8 +335,6 @@
             <column name="error_stack" type="CLOB" remarks="异常堆栈（已脱敏截断）"/>
             <column name="response_body" type="CLOB" remarks="响应快照（已脱敏截断）"/>
             <column name="response_body_truncated" type="BOOLEAN" defaultValueBoolean="false"/>
-            <column name="module" type="VARCHAR(64)"/>
-            <column name="operation" type="VARCHAR(128)"/>
             <column name="begin_time" type="DATETIME"/>
             <column name="end_time" type="DATETIME"/>
             <column name="duration_ms" type="BIGINT"/>

@@ -98,8 +98,6 @@ public class AccessLogRecorderImpl implements AccessLogRecorder {
         e.setErrorStack(r.getErrorStack());
         e.setResponseBody(r.getResponseBody());
         e.setResponseBodyTruncated(r.getResponseBodyTruncated());
-        e.setModule(r.getModule());
-        e.setOperation(r.getOperation());
         e.setBeginTime(r.getBeginTime());
         e.setEndTime(r.getEndTime());
         e.setDurationMs(r.getDurationMs());
