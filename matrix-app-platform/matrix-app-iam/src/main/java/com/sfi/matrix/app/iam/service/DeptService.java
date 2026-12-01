@@ -3,9 +3,9 @@ package com.sfi.matrix.app.iam.service;
 import com.sfi.matrix.app.iam.entity.SysDept;
 import com.sfi.matrix.app.iam.repository.SysDeptRepository;
 import com.sfi.matrix.app.iam.repository.SysUserTenantRepository;
-import com.sfi.matrix.boot.common.exception.BizException;
-import com.sfi.matrix.boot.common.exception.GlobalErrorCode;
-import com.sfi.matrix.boot.starter.data.jpa.service.BaseService;
+import com.sfi.matrix.boot.core.exception.BizException;
+import com.sfi.matrix.boot.core.exception.GlobalErrorCode;
+import com.sfi.matrix.boot.data.jpa.service.BaseService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -90,7 +90,7 @@ public class DeptService extends BaseService<SysDept> {
             m.put("userCount", userCount.getOrDefault(d.getId(), 0L));
             nodes.add(m);
         }
-        return com.sfi.matrix.boot.common.util.TreeUtils.build(
+        return com.sfi.matrix.boot.core.util.TreeUtils.build(
                 nodes,
                 m -> (Long) m.get("id"),
                 m -> (Long) m.get("parentId"),

@@ -3,7 +3,7 @@ package com.sfi.matrix.app.support.service.file;
 import com.sfi.conflux.common.util.JsonUtils;
 import com.sfi.matrix.app.support.dto.FileConfigInfo;
 import com.sfi.matrix.app.support.service.ConfigService;
-import com.sfi.matrix.boot.starter.security.identity.LoginContext;
+import com.sfi.matrix.boot.core.identity.LoginContext;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 

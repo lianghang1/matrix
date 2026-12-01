@@ -2,7 +2,7 @@ package com.sfi.matrix.app.iam.service;
 
 import com.sfi.matrix.app.iam.entity.SysMenu;
 import com.sfi.matrix.app.iam.repository.SysMenuRepository;
-import com.sfi.matrix.boot.starter.security.permission.UrlPermissionRule;
+import com.sfi.matrix.boot.web.security.permission.UrlPermissionRule;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;

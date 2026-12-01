@@ -6,9 +6,9 @@ import com.sfi.matrix.app.iam.entity.SysUserSocial;
 import com.sfi.matrix.app.iam.repository.SysUserProfileRepository;
 import com.sfi.matrix.app.iam.repository.SysUserRepository;
 import com.sfi.matrix.app.iam.repository.SysUserSocialRepository;
-import com.sfi.matrix.boot.common.exception.BizException;
-import com.sfi.matrix.boot.common.exception.GlobalErrorCode;
-import com.sfi.matrix.boot.starter.security.online.ExternalIdentity;
+import com.sfi.matrix.boot.core.exception.BizException;
+import com.sfi.matrix.boot.core.exception.GlobalErrorCode;
+import com.sfi.matrix.boot.web.security.online.ExternalIdentity;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 

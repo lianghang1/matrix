@@ -131,7 +131,7 @@ class FileMultipartServiceTest {
         cmd.setOriginalFilename("movie.mp4");
         cmd.setFileSize(1000L);
 
-        assertThrows(com.sfi.matrix.boot.common.exception.BizException.class, () -> service.initiate(cmd));
+        assertThrows(com.sfi.matrix.boot.core.exception.BizException.class, () -> service.initiate(cmd));
         verify(storage, org.mockito.Mockito.never()).initiateMultipartUpload();
         verify(fileService, org.mockito.Mockito.never()).save(any(SysFile.class));
     }
@@ -141,7 +141,7 @@ class FileMultipartServiceTest {
         SysFile record = activeRecord();
         when(fileService.get(1L)).thenReturn(record);
         when(fileTypeGuard.detectAndCheck(any(InputStream.class), anyString()))
-                .thenThrow(new com.sfi.matrix.boot.common.exception.BizException(
+                .thenThrow(new com.sfi.matrix.boot.core.exception.BizException(
                         com.sfi.matrix.app.support.exception.FileErrorCode.FILE_TYPE_NOT_ALLOWED));
 
         MultipartPartCommand cmd = new MultipartPartCommand();
@@ -149,7 +149,7 @@ class FileMultipartServiceTest {
         cmd.setPartNumber(1);
         cmd.setSource(new MockMultipartFile("part", "p1", "application/octet-stream", new byte[16]));
 
-        assertThrows(com.sfi.matrix.boot.common.exception.BizException.class, () -> service.uploadPart(cmd));
+        assertThrows(com.sfi.matrix.boot.core.exception.BizException.class, () -> service.uploadPart(cmd));
         verify(storage, org.mockito.Mockito.never()).uploadPart(any(), anyInt(), any());
     }
 
@@ -160,14 +160,14 @@ class FileMultipartServiceTest {
         when(fileService.get(1L)).thenReturn(record);
         when(partService.findPart("upload-1", 2)).thenReturn(Collections.emptyList());
         when(storage.uploadPart(any(FileInfo.class), eq(2), any()))
-                .thenThrow(new com.sfi.matrix.boot.common.exception.BizException("平台上传失败"));
+                .thenThrow(new com.sfi.matrix.boot.core.exception.BizException("平台上传失败"));
 
         MultipartPartCommand cmd = new MultipartPartCommand();
         cmd.setFileId(1L);
         cmd.setPartNumber(2);
         cmd.setSource(new byte[16]);
 
-        assertThrows(com.sfi.matrix.boot.common.exception.BizException.class, () -> service.uploadPart(cmd));
+        assertThrows(com.sfi.matrix.boot.core.exception.BizException.class, () -> service.uploadPart(cmd));
         verify(partService, org.mockito.Mockito.never()).save(any(SysFilePart.class));
     }
 
@@ -181,9 +181,9 @@ class FileMultipartServiceTest {
         part.setPartSize(512L);
         when(partService.listByUploadId("upload-1")).thenReturn(Collections.singletonList(part));
         when(storage.completeMultipartUpload(any(FileInfo.class)))
-                .thenThrow(new com.sfi.matrix.boot.common.exception.BizException("合并失败"));
+                .thenThrow(new com.sfi.matrix.boot.core.exception.BizException("合并失败"));
 
-        assertThrows(com.sfi.matrix.boot.common.exception.BizException.class, () -> service.complete(1L));
+        assertThrows(com.sfi.matrix.boot.core.exception.BizException.class, () -> service.complete(1L));
         verify(partService, org.mockito.Mockito.never()).clearByUploadId("upload-1");
     }
 
@@ -305,7 +305,7 @@ class FileMultipartServiceTest {
         try {
             service.uploadPart(cmd);
             org.junit.jupiter.api.Assertions.fail("应抛出分片序号错误");
-        } catch (com.sfi.matrix.boot.common.exception.BizException e) {
+        } catch (com.sfi.matrix.boot.core.exception.BizException e) {
             assertNotNull(e.getMessage());
         }
     }

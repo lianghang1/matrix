@@ -3,9 +3,9 @@ package com.sfi.matrix.app.cemetery.service;
 import com.sfi.matrix.app.cemetery.entity.CemeteryArea;
 import com.sfi.matrix.app.cemetery.entity.GridCell;
 import com.sfi.matrix.app.cemetery.repository.GridCellRepository;
-import com.sfi.matrix.boot.common.exception.BizException;
-import com.sfi.matrix.boot.common.exception.GlobalErrorCode;
-import com.sfi.matrix.boot.starter.data.jpa.service.BaseService;
+import com.sfi.matrix.boot.core.exception.BizException;
+import com.sfi.matrix.boot.core.exception.GlobalErrorCode;
+import com.sfi.matrix.boot.data.jpa.service.BaseService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

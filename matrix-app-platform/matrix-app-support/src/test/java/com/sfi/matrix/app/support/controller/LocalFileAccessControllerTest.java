@@ -5,7 +5,7 @@ import com.sfi.matrix.app.support.controller.file.LocalFileAccessController;
 import com.sfi.matrix.app.support.entity.SysFile;
 import com.sfi.matrix.app.support.service.file.SysFileService;
 import com.sfi.matrix.app.support.service.file.FileUrlResolver;
-import com.sfi.matrix.boot.starter.web.exception.GlobalExceptionHandler;
+import com.sfi.matrix.boot.web.exception.GlobalExceptionHandler;
 import org.dromara.x.file.storage.core.Downloader;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

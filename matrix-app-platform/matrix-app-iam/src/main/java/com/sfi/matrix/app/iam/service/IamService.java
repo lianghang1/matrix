@@ -4,18 +4,18 @@ import com.sfi.matrix.app.iam.config.PlatformInitializer;
 import com.sfi.matrix.app.iam.constant.IamConstants;
 import com.sfi.matrix.app.iam.entity.*;
 import com.sfi.matrix.app.iam.repository.*;
-import com.sfi.matrix.boot.common.datascope.DataScopeDecision;
-import com.sfi.matrix.boot.common.datascope.DataScopeKeys;
-import com.sfi.matrix.boot.common.datascope.DataScopeReducer;
-import com.sfi.matrix.boot.common.datascope.DataScopeType;
-import com.sfi.matrix.boot.common.datascope.DeptTreeProvider;
-import com.sfi.matrix.boot.common.datascope.RoleDataScope;
-import com.sfi.matrix.boot.common.exception.BizException;
-import com.sfi.matrix.boot.common.exception.GlobalErrorCode;
-import com.sfi.matrix.boot.common.util.JsonUtils;
-import com.sfi.matrix.boot.starter.security.identity.LoginUser;
-import com.sfi.matrix.boot.starter.security.token.SessionInfo;
-import com.sfi.matrix.boot.starter.tenant.annotation.TenantIgnore;
+import com.sfi.matrix.boot.core.datascope.DataScopeDecision;
+import com.sfi.matrix.boot.core.datascope.DataScopeKeys;
+import com.sfi.matrix.boot.core.datascope.DataScopeReducer;
+import com.sfi.matrix.boot.core.datascope.DataScopeType;
+import com.sfi.matrix.boot.core.datascope.DeptTreeProvider;
+import com.sfi.matrix.boot.core.datascope.RoleDataScope;
+import com.sfi.matrix.boot.core.exception.BizException;
+import com.sfi.matrix.boot.core.exception.GlobalErrorCode;
+import com.sfi.matrix.boot.core.util.JsonUtils;
+import com.sfi.matrix.boot.core.identity.LoginUser;
+import com.sfi.matrix.boot.web.security.token.SessionInfo;
+import com.sfi.matrix.boot.data.tenant.annotation.TenantIgnore;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
  * @author lianghang
  */
 @Service
-public class IamService implements com.sfi.matrix.boot.common.contract.PlatformTenantProvider {
+public class IamService implements com.sfi.matrix.boot.core.contract.PlatformTenantProvider {
 
     private final SysTenantRepository tenantRepository;
     private final SysPackageMenuRepository packageMenuRepository;
@@ -220,23 +220,23 @@ public class IamService implements com.sfi.matrix.boot.common.contract.PlatformT
     }
 
     /** 账号类型：OPERATOR / APP / MEMBER。 */
-    private com.sfi.matrix.boot.starter.security.identity.AccountType accountTypeOf(SysUser user) {
+    private com.sfi.matrix.boot.core.identity.AccountType accountTypeOf(SysUser user) {
         String type = user.getAccountType();
         if (IamConstants.ACCOUNT_TYPE_APP.equals(type)) {
-            return com.sfi.matrix.boot.starter.security.identity.AccountType.APP;
+            return com.sfi.matrix.boot.core.identity.AccountType.APP;
         }
         if (IamConstants.ACCOUNT_TYPE_MEMBER.equals(type)) {
-            return com.sfi.matrix.boot.starter.security.identity.AccountType.MEMBER;
+            return com.sfi.matrix.boot.core.identity.AccountType.MEMBER;
         }
-        return com.sfi.matrix.boot.starter.security.identity.AccountType.OPERATOR;
+        return com.sfi.matrix.boot.core.identity.AccountType.OPERATOR;
     }
 
     /** 登录来源：OPERATOR→internal，MEMBER→online，APP→app:{账号}。 */
-    private static String sourceOf(com.sfi.matrix.boot.starter.security.identity.AccountType accountType, String accountNo) {
-        if (accountType == com.sfi.matrix.boot.starter.security.identity.AccountType.MEMBER) {
+    private static String sourceOf(com.sfi.matrix.boot.core.identity.AccountType accountType, String accountNo) {
+        if (accountType == com.sfi.matrix.boot.core.identity.AccountType.MEMBER) {
             return "online";
         }
-        if (accountType == com.sfi.matrix.boot.starter.security.identity.AccountType.APP) {
+        if (accountType == com.sfi.matrix.boot.core.identity.AccountType.APP) {
             return "app:" + accountNo;
         }
         return "internal";

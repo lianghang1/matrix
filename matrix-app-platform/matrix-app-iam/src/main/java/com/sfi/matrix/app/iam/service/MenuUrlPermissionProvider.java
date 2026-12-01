@@ -2,8 +2,8 @@ package com.sfi.matrix.app.iam.service;
 
 import com.sfi.matrix.app.iam.entity.SysMenu;
 import com.sfi.matrix.app.iam.repository.SysMenuRepository;
-import com.sfi.matrix.boot.starter.security.permission.UrlPermissionProvider;
-import com.sfi.matrix.boot.starter.security.permission.UrlPermissionRule;
+import com.sfi.matrix.boot.web.security.permission.UrlPermissionProvider;
+import com.sfi.matrix.boot.web.security.permission.UrlPermissionRule;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;

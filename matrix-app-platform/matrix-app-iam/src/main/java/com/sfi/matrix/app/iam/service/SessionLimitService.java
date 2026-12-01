@@ -2,8 +2,8 @@ package com.sfi.matrix.app.iam.service;
 
 import com.sfi.matrix.app.iam.entity.SysUser;
 import com.sfi.matrix.app.iam.repository.SysUserRepository;
-import com.sfi.matrix.boot.starter.security.token.SessionInfo;
-import com.sfi.matrix.boot.starter.security.token.TokenService;
+import com.sfi.matrix.boot.web.security.token.SessionInfo;
+import com.sfi.matrix.boot.web.security.token.TokenService;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;

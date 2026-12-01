@@ -1,6 +1,6 @@
 package com.sfi.matrix.cachetest;
 
-import com.sfi.matrix.boot.common.contract.PlatformTenantProvider;
+import com.sfi.matrix.boot.core.contract.PlatformTenantProvider;
 import com.sfi.matrix.app.support.constant.SupportConstants;
 import com.sfi.matrix.app.support.dto.DictOptionValue;
 import com.sfi.matrix.app.support.entity.SysDict;

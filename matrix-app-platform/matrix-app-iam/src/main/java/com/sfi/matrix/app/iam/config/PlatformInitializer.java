@@ -4,7 +4,7 @@ import com.sfi.matrix.app.iam.constant.IamConstants;
 import com.sfi.matrix.app.iam.entity.SysMenu;
 import com.sfi.matrix.app.iam.service.IamService;
 import com.sfi.matrix.app.iam.service.MenuService;
-import com.sfi.matrix.boot.starter.security.policy.PasswordPolicyValidator;
+import com.sfi.matrix.boot.web.security.policy.PasswordPolicyValidator;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;

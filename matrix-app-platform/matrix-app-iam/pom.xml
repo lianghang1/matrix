@@ -17,29 +17,17 @@
     <dependencies>
         <dependency>
             <groupId>com.sfi.matrix.boot</groupId>
-            <artifactId>matrix-boot-starter-data-jpa</artifactId>
+            <artifactId>matrix-boot-data</artifactId>
         </dependency>
+        
         <dependency>
             <groupId>com.sfi.matrix.boot</groupId>
-            <artifactId>matrix-boot-starter-query</artifactId>
+            <artifactId>matrix-boot-web</artifactId>
         </dependency>
-        <dependency>
-            <groupId>com.sfi.matrix.boot</groupId>
-            <artifactId>matrix-boot-starter-web</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.sfi.matrix.boot</groupId>
-            <artifactId>matrix-boot-starter-crud</artifactId>
-        </dependency>
+        
         <!-- 安全边界 + 授权 + token 会话认证（token 已并入 security） -->
-        <dependency>
-            <groupId>com.sfi.matrix.boot</groupId>
-            <artifactId>matrix-boot-starter-security</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.sfi.matrix.boot</groupId>
-            <artifactId>matrix-boot-starter-tenant</artifactId>
-        </dependency>
+        
+        
         <dependency>
             <groupId>com.sfi.matrix.boot</groupId>
             <artifactId>matrix-boot-starter-protection</artifactId>

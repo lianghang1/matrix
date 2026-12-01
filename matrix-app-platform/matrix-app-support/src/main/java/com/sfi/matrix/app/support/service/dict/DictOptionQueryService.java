@@ -1,13 +1,13 @@
 package com.sfi.matrix.app.support.service.dict;
 
-import com.sfi.matrix.boot.common.contract.PlatformTenantProvider;
+import com.sfi.matrix.boot.core.contract.PlatformTenantProvider;
 import com.sfi.matrix.app.support.constant.SupportConstants;
 import com.sfi.matrix.app.support.dto.DictOptionValue;
 import com.sfi.matrix.app.support.entity.SysDict;
 import com.sfi.matrix.app.support.entity.SysDictOption;
 import com.sfi.matrix.app.support.repository.dict.SysDictOptionRepository;
 import com.sfi.matrix.app.support.repository.dict.SysDictRepository;
-import com.sfi.matrix.boot.starter.tenant.annotation.TenantIgnore;
+import com.sfi.matrix.boot.data.tenant.annotation.TenantIgnore;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 

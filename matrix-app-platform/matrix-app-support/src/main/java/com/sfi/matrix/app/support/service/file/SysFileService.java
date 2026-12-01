@@ -2,7 +2,7 @@ package com.sfi.matrix.app.support.service.file;
 
 import com.sfi.matrix.app.support.entity.SysFile;
 import com.sfi.matrix.app.support.repository.file.SysFileRepository;
-import com.sfi.matrix.boot.starter.data.jpa.service.BaseService;
+import com.sfi.matrix.boot.data.jpa.service.BaseService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

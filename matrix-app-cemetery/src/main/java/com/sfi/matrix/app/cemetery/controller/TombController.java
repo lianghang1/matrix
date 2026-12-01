@@ -1,14 +1,14 @@
 package com.sfi.matrix.app.cemetery.controller;
 
 import com.sfi.matrix.app.cemetery.CemeteryConstants;
-import com.sfi.matrix.boot.starter.security.permission.RequirePerm;
+import com.sfi.matrix.boot.web.security.permission.RequirePerm;
 import com.sfi.matrix.app.cemetery.dto.TombInitDto;
 import com.sfi.matrix.app.cemetery.dto.TombSaveDto;
 import com.sfi.matrix.app.cemetery.entity.Tomb;
 import com.sfi.matrix.app.cemetery.service.TombService;
-import com.sfi.matrix.boot.common.annotation.OperateLog;
-import com.sfi.matrix.boot.common.request.IdRequest;
-import com.sfi.matrix.boot.common.result.R;
+import com.sfi.matrix.boot.core.annotation.OperateLog;
+import com.sfi.matrix.boot.core.request.IdRequest;
+import com.sfi.matrix.boot.core.result.R;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;

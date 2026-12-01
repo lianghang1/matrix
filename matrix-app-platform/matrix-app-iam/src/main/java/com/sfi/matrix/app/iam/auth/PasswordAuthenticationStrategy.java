@@ -2,9 +2,9 @@ package com.sfi.matrix.app.iam.auth;
 
 import com.sfi.matrix.app.iam.entity.SysUser;
 import com.sfi.matrix.app.iam.repository.SysUserRepository;
-import com.sfi.matrix.boot.common.exception.BizException;
-import com.sfi.matrix.boot.common.exception.GlobalErrorCode;
-import com.sfi.matrix.boot.starter.security.policy.LoginFailureGuard;
+import com.sfi.matrix.boot.core.exception.BizException;
+import com.sfi.matrix.boot.core.exception.GlobalErrorCode;
+import com.sfi.matrix.boot.web.security.policy.LoginFailureGuard;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 

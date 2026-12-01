@@ -4,7 +4,7 @@ import com.sfi.matrix.app.support.controller.file.FileController;
 import com.sfi.matrix.app.support.dto.FileDTO;
 import com.sfi.matrix.app.support.dto.MultipartInitResult;
 import com.sfi.matrix.app.support.service.file.FileService;
-import com.sfi.matrix.boot.starter.web.exception.GlobalExceptionHandler;
+import com.sfi.matrix.boot.web.exception.GlobalExceptionHandler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;

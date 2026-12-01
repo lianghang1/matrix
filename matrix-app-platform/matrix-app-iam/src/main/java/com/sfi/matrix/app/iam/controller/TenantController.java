@@ -1,17 +1,17 @@
 package com.sfi.matrix.app.iam.controller;
 
-import com.sfi.matrix.boot.common.annotation.OperateLog;
+import com.sfi.matrix.boot.core.annotation.OperateLog;
 import com.sfi.matrix.app.iam.constant.IamConstants;
 import com.sfi.matrix.app.iam.dto.TenantRequest;
 import com.sfi.matrix.app.iam.entity.SysTenant;
 import com.sfi.matrix.app.iam.service.IamService;
 import com.sfi.matrix.app.iam.service.TenantService;
-import com.sfi.matrix.boot.common.request.IdRequest;
-import com.sfi.matrix.boot.common.result.R;
-import com.sfi.matrix.boot.starter.security.policy.PasswordPolicyValidator;
-import com.sfi.matrix.boot.starter.crud.BaseCrudController;
-import com.sfi.matrix.boot.starter.security.permission.CrudPerm;
-import com.sfi.matrix.boot.starter.security.permission.RequirePerm;
+import com.sfi.matrix.boot.core.request.IdRequest;
+import com.sfi.matrix.boot.core.result.R;
+import com.sfi.matrix.boot.web.security.policy.PasswordPolicyValidator;
+import com.sfi.matrix.boot.web.crud.BaseCrudController;
+import com.sfi.matrix.boot.web.security.permission.CrudPerm;
+import com.sfi.matrix.boot.web.security.permission.RequirePerm;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -47,9 +47,9 @@ public class TenantController extends BaseCrudController<SysTenant, TenantReques
 
     /** 租户是平台级元数据：仅平台超管可增删改；租户管理员一律拒绝。 */
     private void assertPlatformAdmin() {
-        boolean ok = com.sfi.matrix.boot.starter.security.identity.LoginContext.currentOrNull() != null
-                && com.sfi.matrix.boot.starter.security.identity.LoginContext.current().getRoles() != null
-                && com.sfi.matrix.boot.starter.security.identity.LoginContext.current()
+        boolean ok = com.sfi.matrix.boot.core.identity.LoginContext.currentOrNull() != null
+                && com.sfi.matrix.boot.core.identity.LoginContext.current().getRoles() != null
+                && com.sfi.matrix.boot.core.identity.LoginContext.current()
                         .getRoles().contains(IamConstants.PLATFORM_ADMIN_ROLE_CODE);
         if (!ok) {
             throw new IllegalArgumentException("仅平台超管可管理租户");

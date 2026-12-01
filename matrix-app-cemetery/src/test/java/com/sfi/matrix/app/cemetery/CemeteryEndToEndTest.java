@@ -12,7 +12,7 @@ import com.sfi.matrix.app.cemetery.service.TombService;
 import com.sfi.matrix.app.iam.config.IamAutoConfiguration;
 import com.sfi.matrix.app.iam.service.MenuUrlPermissionProvider;
 import com.sfi.matrix.app.support.SupportAutoConfiguration;
-import com.sfi.matrix.boot.starter.security.permission.UrlPermissionRule;
+import com.sfi.matrix.boot.web.security.permission.UrlPermissionRule;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.SpringBootConfiguration;

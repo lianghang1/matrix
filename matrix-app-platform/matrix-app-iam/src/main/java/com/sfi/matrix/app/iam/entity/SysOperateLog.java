@@ -1,8 +1,8 @@
 package com.sfi.matrix.app.iam.entity;
 
-import com.sfi.matrix.boot.starter.data.jpa.entity.BaseEntity;
-import com.sfi.matrix.boot.starter.data.jpa.logicdelete.JpaDeletedFilterAspect;
-import com.sfi.matrix.boot.starter.tenant.aspect.JpaTenantFilterAspect;
+import com.sfi.matrix.boot.data.jpa.entity.BaseEntity;
+import com.sfi.matrix.boot.data.jpa.logicdelete.JpaDeletedFilterAspect;
+import com.sfi.matrix.boot.data.tenant.aspect.JpaTenantFilterAspect;
 import org.hibernate.annotations.Filter;
 
 import javax.persistence.Column;

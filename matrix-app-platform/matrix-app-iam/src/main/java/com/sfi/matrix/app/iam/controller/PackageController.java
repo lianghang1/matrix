@@ -1,6 +1,6 @@
 package com.sfi.matrix.app.iam.controller;
 
-import com.sfi.matrix.boot.common.annotation.OperateLog;
+import com.sfi.matrix.boot.core.annotation.OperateLog;
 import com.sfi.matrix.app.iam.constant.IamConstants;
 import com.sfi.matrix.app.iam.dto.AssignMenusRequest;
 import com.sfi.matrix.app.iam.dto.PackageRequest;
@@ -8,12 +8,12 @@ import com.sfi.matrix.app.iam.entity.SysTenantPackage;
 import com.sfi.matrix.app.iam.plan.PackageListPlan;
 import com.sfi.matrix.app.iam.service.IamService;
 import com.sfi.matrix.app.iam.service.PackageService;
-import com.sfi.matrix.boot.common.request.IdRequest;
-import com.sfi.matrix.boot.common.result.R;
-import com.sfi.matrix.boot.query.plan.annotation.QueryPlanX;
-import com.sfi.matrix.boot.starter.crud.BaseCrudController;
-import com.sfi.matrix.boot.starter.security.permission.CrudPerm;
-import com.sfi.matrix.boot.starter.security.permission.RequirePerm;
+import com.sfi.matrix.boot.core.request.IdRequest;
+import com.sfi.matrix.boot.core.result.R;
+import com.sfi.matrix.boot.data.query.plan.annotation.QueryPlanX;
+import com.sfi.matrix.boot.web.crud.BaseCrudController;
+import com.sfi.matrix.boot.web.security.permission.CrudPerm;
+import com.sfi.matrix.boot.web.security.permission.RequirePerm;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -46,9 +46,9 @@ public class PackageController extends BaseCrudController<SysTenantPackage, Pack
 
     /** 套餐是平台级元数据：仅平台超管可增删改/授权。 */
     private void assertPlatformAdmin() {
-        boolean ok = com.sfi.matrix.boot.starter.security.identity.LoginContext.currentOrNull() != null
-                && com.sfi.matrix.boot.starter.security.identity.LoginContext.current().getRoles() != null
-                && com.sfi.matrix.boot.starter.security.identity.LoginContext.current()
+        boolean ok = com.sfi.matrix.boot.core.identity.LoginContext.currentOrNull() != null
+                && com.sfi.matrix.boot.core.identity.LoginContext.current().getRoles() != null
+                && com.sfi.matrix.boot.core.identity.LoginContext.current()
                         .getRoles().contains(IamConstants.PLATFORM_ADMIN_ROLE_CODE);
         if (!ok) {
             throw new IllegalArgumentException("仅平台超管可管理套餐");

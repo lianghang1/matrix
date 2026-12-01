@@ -5,7 +5,7 @@ import com.sfi.conflux.auth.config.AuthConfigProvider;
 import com.sfi.conflux.auth.exception.AuthErrorCode;
 import com.sfi.conflux.common.util.JsonUtils;
 import com.sfi.matrix.app.support.service.ConfigService;
-import com.sfi.matrix.boot.starter.security.identity.LoginContext;
+import com.sfi.matrix.boot.core.identity.LoginContext;
 import org.springframework.stereotype.Component;
 
 /**

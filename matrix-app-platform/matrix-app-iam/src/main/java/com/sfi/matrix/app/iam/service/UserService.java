@@ -4,7 +4,7 @@ import com.sfi.matrix.app.iam.entity.SysUser;
 import com.sfi.matrix.app.iam.entity.SysUserProfile;
 import com.sfi.matrix.app.iam.repository.SysUserProfileRepository;
 import com.sfi.matrix.app.iam.repository.SysUserRepository;
-import com.sfi.matrix.boot.starter.data.jpa.service.BaseService;
+import com.sfi.matrix.boot.data.jpa.service.BaseService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

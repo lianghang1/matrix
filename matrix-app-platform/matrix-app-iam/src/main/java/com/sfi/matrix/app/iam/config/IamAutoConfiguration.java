@@ -1,7 +1,7 @@
 package com.sfi.matrix.app.iam.config;
 
-import com.sfi.matrix.boot.starter.security.config.SecurityProperties;
-import com.sfi.matrix.boot.starter.security.policy.PasswordPolicyValidator;
+import com.sfi.matrix.boot.web.security.config.SecurityProperties;
+import com.sfi.matrix.boot.web.security.policy.PasswordPolicyValidator;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;

@@ -30,7 +30,7 @@ public class SysFilePart {
 
     @Id
     @GeneratedValue(generator = "snowflake_file_part")
-    @GenericGenerator(name = "snowflake_file_part", strategy = "com.sfi.matrix.boot.starter.data.jpa.id.SnowflakeIdentifierGenerator")
+    @GenericGenerator(name = "snowflake_file_part", strategy = "com.sfi.matrix.boot.data.jpa.id.SnowflakeIdentifierGenerator")
     private Long id;
 
     /** 关联 sys_file.multipart_upload_id */

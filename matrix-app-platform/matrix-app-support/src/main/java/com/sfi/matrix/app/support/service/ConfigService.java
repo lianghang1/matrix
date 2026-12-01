@@ -1,6 +1,6 @@
 package com.sfi.matrix.app.support.service;
 
-import com.sfi.matrix.boot.common.contract.PlatformTenantProvider;
+import com.sfi.matrix.boot.core.contract.PlatformTenantProvider;
 import com.sfi.matrix.app.support.constant.SupportConstants;
 import com.sfi.matrix.app.support.dto.ConfigCreateRequest;
 import com.sfi.matrix.app.support.dto.ConfigSecretRequest;
@@ -9,12 +9,12 @@ import com.sfi.matrix.app.support.dto.ConfigVO;
 import com.sfi.matrix.app.support.dto.SecretCipher;
 import com.sfi.matrix.app.support.entity.SysConfig;
 import com.sfi.matrix.app.support.repository.SysConfigRepository;
-import com.sfi.matrix.boot.common.crypto.DataCipherHolder;
-import com.sfi.matrix.boot.common.exception.BizException;
-import com.sfi.matrix.boot.common.exception.GlobalErrorCode;
-import com.sfi.matrix.boot.starter.data.jpa.service.BaseService;
-import com.sfi.matrix.boot.starter.security.identity.LoginContext;
-import com.sfi.matrix.boot.starter.tenant.annotation.TenantIgnore;
+import com.sfi.matrix.boot.core.crypto.DataCipherHolder;
+import com.sfi.matrix.boot.core.exception.BizException;
+import com.sfi.matrix.boot.core.exception.GlobalErrorCode;
+import com.sfi.matrix.boot.data.jpa.service.BaseService;
+import com.sfi.matrix.boot.core.identity.LoginContext;
+import com.sfi.matrix.boot.data.tenant.annotation.TenantIgnore;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;

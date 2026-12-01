@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sfi.matrix.app.iam.repository.SysLoginLogRepository;
 import com.sfi.matrix.app.iam.repository.SysOperateLogRepository;
 import com.sfi.matrix.app.iam.config.IamAutoConfiguration;
-import com.sfi.matrix.boot.starter.security.token.TokenService;
+import com.sfi.matrix.boot.web.security.token.TokenService;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.MethodOrderer;

@@ -2,9 +2,9 @@ package com.sfi.matrix.app.iam.auth;
 
 import com.sfi.matrix.app.iam.entity.SysUser;
 import com.sfi.matrix.app.iam.service.IamService;
-import com.sfi.matrix.boot.common.exception.BizException;
-import com.sfi.matrix.boot.common.exception.GlobalErrorCode;
-import com.sfi.matrix.boot.starter.security.identity.LoginUser;
+import com.sfi.matrix.boot.core.exception.BizException;
+import com.sfi.matrix.boot.core.exception.GlobalErrorCode;
+import com.sfi.matrix.boot.core.identity.LoginUser;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;

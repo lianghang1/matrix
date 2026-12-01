@@ -6,7 +6,7 @@ import com.sfi.matrix.app.support.enums.FileType;
 import com.sfi.matrix.app.support.exception.FileErrorCode;
 import com.sfi.matrix.app.support.service.file.FileConfigInfoProvider;
 import com.sfi.matrix.app.support.service.file.FileTypeGuard;
-import com.sfi.matrix.boot.common.exception.BizException;
+import com.sfi.matrix.boot.core.exception.BizException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

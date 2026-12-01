@@ -189,7 +189,7 @@ class FileUrlResolverTest {
     void privateOss_platformNoPresign_throws() {
         SysFile f = file(true, "oss");
         when(gateway.generatePresignedUrl(any(), any(), any(), any(Date.class))).thenReturn(null);
-        assertThrows(com.sfi.matrix.boot.common.exception.BizException.class, () -> resolver.url(f, false));
+        assertThrows(com.sfi.matrix.boot.core.exception.BizException.class, () -> resolver.url(f, false));
     }
 
     // ---- checkAccess：公开放行 / 私有验签 ----

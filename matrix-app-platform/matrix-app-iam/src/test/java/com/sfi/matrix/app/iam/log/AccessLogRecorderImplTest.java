@@ -2,7 +2,7 @@ package com.sfi.matrix.app.iam.log;
 
 import com.sfi.matrix.app.iam.entity.SysAccessLog;
 import com.sfi.matrix.app.iam.repository.SysAccessLogRepository;
-import com.sfi.matrix.boot.common.accesslog.AccessLogRecord;
+import com.sfi.matrix.boot.core.accesslog.AccessLogRecord;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.ObjectProvider;

@@ -1,9 +1,9 @@
 package com.sfi.matrix.app.iam.plan;
 
-import com.sfi.matrix.boot.query.plan.annotation.ColumnX;
-import com.sfi.matrix.boot.query.plan.annotation.JoinColumnX;
-import com.sfi.matrix.boot.query.plan.annotation.JoinTableX;
-import com.sfi.matrix.boot.query.plan.annotation.TableX;
+import com.sfi.matrix.boot.data.query.plan.annotation.ColumnX;
+import com.sfi.matrix.boot.data.query.plan.annotation.JoinColumnX;
+import com.sfi.matrix.boot.data.query.plan.annotation.JoinTableX;
+import com.sfi.matrix.boot.data.query.plan.annotation.TableX;
 
 /**
  * 用户列表查询计划（通路③ QueryPlan）：芋道式"当前租户下用户"视图。

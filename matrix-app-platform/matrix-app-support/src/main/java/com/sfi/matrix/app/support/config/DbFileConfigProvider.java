@@ -7,7 +7,7 @@ import com.sfi.conflux.file.config.FileChannelConfig;
 import com.sfi.conflux.file.config.FileConfigProvider;
 import com.sfi.conflux.file.exception.FileErrorCode;
 import com.sfi.matrix.app.support.service.ConfigService;
-import com.sfi.matrix.boot.starter.security.identity.LoginContext;
+import com.sfi.matrix.boot.core.identity.LoginContext;
 import org.dromara.x.file.storage.core.FileStorageProperties;
 import org.springframework.stereotype.Component;
 

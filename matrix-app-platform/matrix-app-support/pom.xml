@@ -17,28 +17,16 @@
     <dependencies>
         <dependency>
             <groupId>com.sfi.matrix.boot</groupId>
-            <artifactId>matrix-boot-starter-data-jpa</artifactId>
+            <artifactId>matrix-boot-data</artifactId>
         </dependency>
+        
         <dependency>
             <groupId>com.sfi.matrix.boot</groupId>
-            <artifactId>matrix-boot-starter-query</artifactId>
+            <artifactId>matrix-boot-web</artifactId>
         </dependency>
-        <dependency>
-            <groupId>com.sfi.matrix.boot</groupId>
-            <artifactId>matrix-boot-starter-security</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.sfi.matrix.boot</groupId>
-            <artifactId>matrix-boot-starter-web</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.sfi.matrix.boot</groupId>
-            <artifactId>matrix-boot-starter-crud</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.sfi.matrix.boot</groupId>
-            <artifactId>matrix-boot-starter-tenant</artifactId>
-        </dependency>
+        
+        
+        
         <!-- 字典/参数读多写少：两级缓存（Caffeine L1 + Redis L2）。
              cache 提供缓存抽象与两级装配，redis 提供 L2 所需的 StringRedisTemplate（cache 对 data-redis 是 optional，不传递） -->
         <dependency>
@@ -52,7 +40,7 @@
         <!-- 敏感参数（如支付密钥）选择性存储加密：DataCipher SPI -->
         <dependency>
             <groupId>com.sfi.matrix.boot</groupId>
-            <artifactId>matrix-boot-starter-crypto</artifactId>
+            <artifactId>matrix-boot-core</artifactId>
         </dependency>
         <!-- 文件上传/访问：直接用 conflux 包，门面装配 FileGateway；系统文件记录落 sys_file -->
         <dependency>

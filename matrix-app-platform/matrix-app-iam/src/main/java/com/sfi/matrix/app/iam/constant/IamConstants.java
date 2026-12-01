@@ -52,7 +52,7 @@ public final class IamConstants {
     // ===== 登录身份扩展属性 key（LoginUser.attributes） =====
     /** 当前用户在当前租户下的部门 ID（来自 sys_user_tenant.dept_id） */
     public static final String ATTR_DEPT_ID = "deptId";
-    // 数据范围决策的会话键统一用框架 com.sfi.matrix.boot.common.datascope.DataScopeKeys.ATTR_DECISION，
+    // 数据范围决策的会话键统一用框架 com.sfi.matrix.boot.core.datascope.DataScopeKeys.ATTR_DECISION，
     // 不在业务侧重复定义，避免与框架漂移。
 
     // ===== 平台管理权限点 sys_menu.permission（URL 权限拦截用） =====

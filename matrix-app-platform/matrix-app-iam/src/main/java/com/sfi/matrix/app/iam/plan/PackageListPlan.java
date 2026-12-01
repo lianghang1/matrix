@@ -1,7 +1,7 @@
 package com.sfi.matrix.app.iam.plan;
 
-import com.sfi.matrix.boot.query.plan.annotation.ColumnX;
-import com.sfi.matrix.boot.query.plan.annotation.TableX;
+import com.sfi.matrix.boot.data.query.plan.annotation.ColumnX;
+import com.sfi.matrix.boot.data.query.plan.annotation.TableX;
 
 /**
  * 套餐列表查询计划（通路③ QueryPlan）：主表 sys_tenant_package，

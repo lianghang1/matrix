@@ -4,7 +4,7 @@ import com.sfi.matrix.app.support.dto.FileConfigInfo;
 import com.sfi.matrix.app.support.dto.FileTypeInfo;
 import com.sfi.matrix.app.support.enums.FileType;
 import com.sfi.matrix.app.support.exception.FileErrorCode;
-import com.sfi.matrix.boot.common.exception.BizException;
+import com.sfi.matrix.boot.core.exception.BizException;
 import org.apache.tika.Tika;
 import org.dromara.x.file.storage.core.tika.DefaultTikaFactory;
 import org.springframework.stereotype.Component;

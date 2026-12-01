@@ -6,14 +6,14 @@ import com.sfi.conflux.file.config.FileConfigProvider;
 import com.sfi.conflux.file.engine.FileGateway;
 import com.sfi.matrix.app.support.dto.FileConfigInfo;
 import com.sfi.matrix.app.support.entity.SysFile;
-import com.sfi.matrix.boot.common.exception.BizException;
-import com.sfi.matrix.boot.common.util.StringUtils;
+import com.sfi.matrix.boot.core.exception.BizException;
+import com.sfi.matrix.boot.core.util.StringUtils;
 import org.dromara.x.file.storage.core.FileInfo;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
 
-import static com.sfi.matrix.boot.common.exception.GlobalErrorCode.SYSTEM_ERROR;
+import static com.sfi.matrix.boot.core.exception.GlobalErrorCode.SYSTEM_ERROR;
 
 /**
  * 文件访问地址解析：公开文件直出原始地址；私有文件按平台能力分流——

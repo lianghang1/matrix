@@ -1,6 +1,6 @@
 package com.sfi.matrix.app.support.service;
 
-import com.sfi.matrix.boot.common.contract.PlatformTenantProvider;
+import com.sfi.matrix.boot.core.contract.PlatformTenantProvider;
 import com.sfi.matrix.app.support.entity.SysConfig;
 import com.sfi.matrix.app.support.repository.SysConfigRepository;
 import org.junit.jupiter.api.BeforeEach;

@@ -4,7 +4,7 @@
 
 ## 1. 查询：三条通路，全链路统一，禁止混用（强制）
 
-涉及**列表查询、分页、多表关联检索**的接口，一律走 `matrix-boot-starter-query`。该 starter 提供三条**互相独立、不可交叉**的查询通路。每条通路从「检索模型 → 参数协议 → 执行入口」必须**全程自洽**，禁止一半用 A、一半用 B。
+涉及**列表查询、分页、多表关联检索**的接口，一律走 `matrix-boot-data` 的动态检索能力。它提供三条**互相独立、不可交叉**的查询通路。每条通路从「检索模型 → 参数协议 → 执行入口」必须**全程自洽**，禁止一半用 A、一半用 B。
 
 | 通路 | 检索模型（注解） | 参数协议 | 执行入口 | 结果类 |
 |---|---|---|---|---|
@@ -34,7 +34,7 @@ query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterc
 ## 2. Controller 规范（强制）
 
 - **只用 GET 和 POST**，不用 PUT / DELETE / PATCH。
-- **GET** 承载查询：从 request 直接提取参数 map 走 query starter（见 1.2）。
+- **GET** 承载查询：从 request 直接提取参数 map 走 data 模块（见 1.2）。
 - **POST** 承载写操作与动作：请求体**必须是 JSON**，用 `@RequestBody` + DTO（带 `@Valid` 校验），不用 `@RequestParam` 堆参数。
 
 ### 2.1 通用 CRUD 分层（纯单表资源优先复用）
@@ -43,9 +43,9 @@ query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterc
 
 | 层 | 位置 | 职责 |
 |---|---|---|
-| `BaseService<E extends BaseEntity>` | matrix-boot-starter-data-jpa | `get`（逻辑删除过滤，查不到返回 null）/`exists`/`list`/`page`/`count`（走 query 通路，实体泛型自动解析）/`save`/`delete`（逻辑删除）；写操作内部用 `require(id)` 兜 NOT_FOUND，差异方法留子类 |
-| `DeletedParamFilter` / `@IncludeDeleted` | matrix-boot-starter-query | query 通路自动注入 `deleted=false`（检索类含 `deleted` 字段才生效），前端不可篡改；查已删除数据须服务端标 `@IncludeDeleted`，与 `@TenantIgnore` 正交可叠加 |
-| `BaseCrudController<E,D,S>` | matrix-boot-starter-crud | 固定 list/get/save/delete 四个端点的 HTTP 契约与 Service 编排；子类构造器传 Service 与实体 Class 即零方法接入；三处可覆盖点 `filtersOf`（改写条件）/`toEntity`（装配实体）/`beforeDelete`（删除前钩子）；`/list` 走子类实体、`/list/{plan}` 走 `@QueryPlanX` 白名单检索模型 |
+| `BaseService<E extends BaseEntity>` | matrix-boot-data | `get`（逻辑删除过滤，查不到返回 null）/`exists`/`list`/`page`/`count`（走 query 通路，实体泛型自动解析）/`save`/`delete`（逻辑删除）；写操作内部用 `require(id)` 兜 NOT_FOUND，差异方法留子类 |
+| `DeletedParamFilter` / `@IncludeDeleted` | matrix-boot-data | query 通路自动注入 `deleted=false`（检索类含 `deleted` 字段才生效），前端不可篡改；查已删除数据须服务端标 `@IncludeDeleted`，与 `@TenantIgnore` 正交可叠加 |
+| `BaseCrudController<E,D,S>` | matrix-boot-web | 固定 list/get/save/delete 四个端点的 HTTP 契约与 Service 编排；子类构造器传 Service 与实体 Class 即零方法接入；三处可覆盖点 `filtersOf`（改写条件）/`toEntity`（装配实体）/`beforeDelete`（删除前钩子）；`/list` 走子类实体、`/list/{plan}` 走 `@QueryPlanX` 白名单检索模型 |
 
 - **系统字段命名固定**：租户字段一律 `tenantId`（列 `tenant_id`）、逻辑删除标记一律 `deleted`（列 `deleted`），三条通路（findById 兜底 / Hibernate Filter / query ParamFilter）统一按字段名探测，不再支持自定义字段名（框架已移除 `@TenantIdField`）。
 - 页码基准**全平台统一 1 基**（对齐 common 的 `PageParam`/`PageResult`），禁止再用 `PageRequest.of(page,size)` 的 0 基裸语义。
@@ -59,7 +59,7 @@ query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterc
 ### 3.1 授权：权限码模式为主，URL 模式可选
 
 - **业务授权用 `@RequirePerm` 权限标识注解（强制）**，与芋道 / RuoYi 主流一致。URL 只做认证边界（`anyRequest().authenticated()`），不再承载业务授权。权限判断全局生效，与当前路由 / 菜单无关；同一权限点（如「选择用户列表」）可被多个业务界面复用，配一次即可。
-- `@RequirePerm` 在 `matrix-boot-starter-security`，注解与裁决拦截器同模块内聚。标注在 controller 类上（对整个类生效，含从 `BaseCrudController` 继承的方法）或方法上（覆盖类级）。`value` 多值默认 any-of，`mode=ALL` 为 all-of。`RequirePermInterceptor`（MVC HandlerInterceptor，不用 AOP）调用 `PermissionChecker.require/requireAll`，未登录 401、无权 403；`@Anonymous` 优先短路。**不用 AOP 切面**：避免全局 CGLIB 代理与 JDK 版本冲突，且只对 HTTP 接口生效、语义更准。
+- `@RequirePerm` 在 `matrix-boot-web`，注解与裁决拦截器同模块内聚。标注在 controller 类上（对整个类生效，含从 `BaseCrudController` 继承的方法）或方法上（覆盖类级）。`value` 多值默认 any-of，`mode=ALL` 为 all-of。`RequirePermInterceptor`（MVC HandlerInterceptor，不用 AOP）调用 `PermissionChecker.require/requireAll`，未登录 401、无权 403；`@Anonymous` 优先短路。**不用 AOP 切面**：避免全局 CGLIB 代理与 JDK 版本冲突，且只对 HTTP 接口生效、语义更准。
 - **继承 `BaseCrudController` 的权限标注范式（强制）**：基类五个端点标 `@CrudPermSlot(LIST/GET/SAVE/DELETE)` 声明槽位（显式映射，不靠方法名猜），子类 controller 类级标 `@CrudPerm(list/get/save/delete=权限码)` 按槽位声明各端点权限码——读写同权就四槽位填同一码（如 `UserController`），要分离就写 `save`/`delete` 不同的码（如 `CemeteryAreaController` 的 read/write）。为什么用槽位而不是方法名匹配：基类将来新增端点只需加枚举值 + 方法标槽位 + 子类补属性，拦截器不依赖方法名，重命名/扩展都不失效。**两套注解职责分清**：类级 `@RequirePerm` 兜底该 controller 的全部自定义端点（detail/resetPassword/assignRoles 等没标方法级注解的），`@CrudPerm` 只管五个 CRUD 槽位；拦截器优先级 = 方法级 `@RequirePerm` > 端点槽位 `@CrudPermSlot`+`@CrudPerm` > 类级 `@RequirePerm` > 放行。自定义动作（重置密码/分配角色/敏感明文）仍用方法级 `@RequirePerm` 单独标。禁止往基类塞权限判断代码或构造器传码——注解值必须编译期常量，命令式会从声明式退化为编程式。
 - **权限标识配置在菜单 F 类型权限项**（`sys_menu.permission`），通过 `sys_role_menu` 分配给角色。F 是纯权限项，界面按钮与全局权限都用 F；挂在菜单树下只为授权界面展示，勾选不获得父菜单权限。前端用框架已有的 `v-access:code="'platform:user:list'"` 指令控制按钮显隐——它判断 `accessStore.accessCodes`（登录时 `/me` 返回的全局 permissions 集），与当前路由无关，无需另造 `v-permission`。
 - **业务授权模式二选一（`matrix-boot.security.permission-mode`，默认 `code`）**：启动期一次性装配，一个系统约定用一种模式，两种授权不混用、不做运行时切换。
@@ -81,13 +81,13 @@ query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterc
 - **报文结构**：请求外层 `{encKey, data}`（明文）；`data` 解密后 `{nonce, timestamp, body}`，`body` 才是业务 DTO。响应保持标准 `R{code,message,data,traceId}` 结构，`code/message/traceId` 明文、只有 `data` 是密文，解密后直接是业务对象。
 - **范围**：只做 JSON body（POST/PUT/PATCH/DELETE），GET / form / multipart 不参与；非 R 返回值、`data=null` 的失败响应不加密。
 - **失败处理**：判定要加密但 key 缺失/损坏/重放/时间戳越界 → 请求解密阶段抛 `BizException(CRYPTO_ERROR)`，Filter 自行写回明文 `R.fail(CRYPTO_ERROR)`（解密失败发生在 DispatcherServlet 之前，全局异常处理器够不到），绝不静默降级把密文交给业务；同时写 `SYSTEM_EXCEPTION` attribute，由外层访问日志统一落库。
-- **落点在 Filter（非 Advice）**：加解密实现为 `ApiCryptoFilter`（starter-security），order = `FilterOrder.API_CRYPTO`，排在 `AccessLogFilter` **之后**（被其包住）。明文不靠 Filter 嵌套顺序传递，而是解密成功后写 `PLAIN_REQUEST_BODY`（byte[]）、加密前写 `PLAIN_RESPONSE_BODY`（String）到 request attribute，供外层访问日志读取——这样加解密与日志解耦，且解密失败的请求也能被统一采集。Filter 阶段用 `RequestMappingHandlerMapping.getHandler(request)` 解析 `HandlerMethod` 判定 `@ApiCrypto`/`@ApiCryptoIgnore`（拿不到 MethodParameter），global 模式按 requestURI 匹配 `exclude-paths`。加解密 Filter 不依赖访问日志契约。
-- **通用工具**：`CryptoUtils`（starter-crypto）是无状态静态加解密入口——`encrypt/decrypt(algorithm,key,·)`、`asymmetricEncrypt/Decrypt(algorithm,base64Key,·)`、`generateSymmetricKey()`、`generateKeyPair(algorithm)`、`wrapPayload/unwrapPayload`。业务中任何需要加解密的地方直接用它，算法名作参数、不依赖容器；框架内部 Filter 也走它。线下生成密钥对用 `CryptoUtils.generateKeyPair("RSA"|"SM2")`，返回 `[私钥, 公钥]` Base64，公钥线下下发客户端。
+- **落点在 Filter（非 Advice）**：加解密实现为 `ApiCryptoFilter`（web.apicrypto），order = `FilterOrder.API_CRYPTO`，排在 `AccessLogFilter` **之后**（被其包住）。明文不靠 Filter 嵌套顺序传递，而是解密成功后写 `PLAIN_REQUEST_BODY`（byte[]）、加密前写 `PLAIN_RESPONSE_BODY`（String）到 request attribute，供外层访问日志读取——这样加解密与日志解耦，且解密失败的请求也能被统一采集。Filter 阶段用 `RequestMappingHandlerMapping.getHandler(request)` 解析 `HandlerMethod` 判定 `@ApiCrypto`/`@ApiCryptoIgnore`（拿不到 MethodParameter），global 模式按 requestURI 匹配 `exclude-paths`。加解密 Filter 不依赖访问日志契约。
+- **通用工具**：`CryptoUtils`（core.crypto）是无状态静态加解密入口——`encrypt/decrypt(algorithm,key,·)`、`asymmetricEncrypt/Decrypt(algorithm,base64Key,·)`、`generateSymmetricKey()`、`generateKeyPair(algorithm)`、`wrapPayload/unwrapPayload`。业务中任何需要加解密的地方直接用它，算法名作参数、不依赖容器；框架内部 Filter 也走它。线下生成密钥对用 `CryptoUtils.generateKeyPair("RSA"|"SM2")`，返回 `[私钥, 公钥]` Base64，公钥线下下发客户端。
 
 ### 3.3 统一访问日志（一次请求一条，全量落库）
 
 - **载体**：`sys_access_log` 表，一次 HTTP 请求一条，覆盖成功、业务失败、参数校验失败、权限拒绝、解密失败——弥补旧 AOP 切面只记进入 controller 方法的缺口。
-- **采集**：`AccessLogFilter`（starter-web），order = `FilterOrder.ACCESS_LOG`，**最外层**包住加解密，任何到达 Servlet 的请求（含解密失败）都在 finally 统一采集。明文读 `PLAIN_REQUEST_BODY`/`PLAIN_RESPONSE_BODY` attribute（加解密侧写入），读不到回退到自身 `ContentCachingRequestWrapper/ResponseWrapper` 缓存（未加密请求）——与旧 AOP 口径一致，不吞流、不影响业务。
+- **采集**：`AccessLogFilter`（web.log），order = `FilterOrder.ACCESS_LOG`，**最外层**包住加解密，任何到达 Servlet 的请求（含解密失败）都在 finally 统一采集。明文读 `PLAIN_REQUEST_BODY`/`PLAIN_RESPONSE_BODY` attribute（加解密侧写入），读不到回退到自身 `ContentCachingRequestWrapper/ResponseWrapper` 缓存（未加密请求）——与旧 AOP 口径一致，不吞流、不影响业务。
 - **落库解耦**：框架只定义 `AccessLogRecord`（采集 POJO）+ `AccessLogRecorder`（扩展点接口），不依赖业务实体；业务仓 `AccessLogRecorderImpl` 实现落库到 `sys_access_log`，异步提交 `matrixAsyncExecutor`、全程吞异常。缺席实现时退化为一行纲要级文件日志。
 - **身份/异常桥接**：认证成功后 `IdentityContextSupport.applyUser(user, request)` 统一写 `LoginContext`/`SecurityContext` 与身份快照 attribute（`AccessLogAttributes.IDENTITY`，`AccessIdentity`）；访问日志 Filter 从 attribute 读——Filter 后置时 `LoginContext` 已清理，request attribute 才是稳定载体。业务异常由 `GlobalExceptionHandler` 写 `SYSTEM_EXCEPTION`、解密失败由 `ApiCryptoFilter` 写同一 attribute。
 - **字段集**：traceId / userId / username / userType / tenantId / method / uri / query / 入参 / IP+归属地 / UA→browser·os / deviceId / httpStatus / resultCode / resultMsg / success / errorMsg·stack / 响应 / 起止时间·耗时。（module/operation 属操作日志语义，访问日志不采集。）
@@ -98,11 +98,10 @@ query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterc
 ## 4. 分层与模块边界
 
 - 能力下沉：可复用的通用能力放 `matrix-boot`，matrix 只写业务实现与 SPI 实现。
-- **common 与 starter 的判定（强制）**：`matrix-boot-common` 放「零 Spring 运行期依赖、任何模块 new 一下就能用」的东西（`R`/`PageResult`/`BizException`/`StringUtils`/纯算法）。凡需要 `@Autowired`、Spring 容器、注解驱动序列化（Jackson）、AOP 的**能力组件**，一律进 starter，不得塞 common。
-  - **例外——静态 Bridge**：被多个 starter 共用的 Spring 基础设施（`SpringContextHolder`/`SpringExpressionUtils`/`EventOps` + 注册它们的 `CommonAutoConfiguration`）留在 common。它们依赖 Spring API，但自身是被全局共用的静态逃生门，下移到任一 starter 都会造成反向依赖。判定标准：**被 2 个以上 starter 依赖的 Spring 基础设施留 common；仅单一 starter 使用的能力组件进该 starter**。
-  - 注解被 2 个以上 starter 消费且无法反向依赖时，只把**无 Spring 依赖的纯契约**（接口/枚举/数据模型）下沉 common，实现与切面仍留使用方。
-- **注解 / 切面 / 序列化器同模块内聚（强制）**：三者必须放同一个 starter 的 `annotation/`、`aspect/`、`serializer/` 包；禁止注解在 common、切面在 starter 的跨模块拆分（数据范围等纯契约下沉属上述例外）。
-- **模块粒度（强制）**：主代码 ≤ 5 类且无自动装配逻辑的，不单独立 starter——纯工具类降级为与 common 平级的顶层模块（如 `matrix-boot-http`），纯资源（如 logback 模板）并入父模块或宿主。starter 只承载必须依赖 Spring 容器的能力（自动装配 / AOP / 监听器 / Bean 替换）。共享的无 Spring 依赖契约放 common。
+- **三层地基依赖方向（强制）**：`core` ← `data` ← `web` 单向无环。`core` 是纯地基（`R`/异常/JSON/枚举/HTTP 客户端/身份载体 `LoginContext`·`LoginUser`/数据权限决策契约/加解密算法），不依赖任何上层；`data` 只依赖 core（JPA/检索/多租户/数据权限执行）；`web` 依赖 core + data（安全/日志/API 加解密/CRUD 基类）。`starters/` 的叶子能力按需依赖这三层之一，彼此不横向依赖。
+- **身份与审计取值（强制）**：当前用户一律 `LoginContext.current()`（core），禁止裸用 `SecurityContextHolder` 取业务身份；审计人 `createBy/updateBy` 取 `LoginUser.accountId` 的字符串形式，数据权限决策取 `LoginUser.dataScope` 一线字段——两者都直读 core 身份上下文，**不得再引入中间 Holder 转发或同步钩子**。
+- **注解 / 切面 / 序列化器同模块内聚（强制）**：三者必须放同一模块的 `annotation/`、`aspect/`、`serializer/` 包；纯契约（接口/枚举/数据模型，如 `@DataScope` 的决策类型）下沉 core，实现与切面留执行层（data / web），禁止注解与切面跨模块拆分。
+- **模块粒度（强制）**：主代码 ≤ 5 类且无自动装配逻辑的，不单独立 starter——并入对应层（core/data/web）；纯资源（如 logback 模板）并入 web 或宿主。starter 只承载彼此独立、可单独选装的叶子能力（自动装配 / AOP / 监听器 / Bean 替换）。
 - 建表统一 Liquibase，JPA 实体只保留 `@Column(name=...)`，不写 `nullable` / `length`。
 - changelog 组织规范（includeAll 统一目录）：
   - 各模块把建表脚本放自己 `src/main/resources/db/changelog/`，打包后 classpath 合并为同一目录；宿主 `master.xml` 仅一行 `<includeAll path="db/changelog/"/>`，新增模块只丢脚本、master 永不改。

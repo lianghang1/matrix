@@ -2,7 +2,7 @@ package com.sfi.matrix.app.iam.service;
 
 import com.sfi.matrix.app.iam.entity.SysTenantPackage;
 import com.sfi.matrix.app.iam.repository.SysTenantPackageRepository;
-import com.sfi.matrix.boot.starter.data.jpa.service.BaseService;
+import com.sfi.matrix.boot.data.jpa.service.BaseService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

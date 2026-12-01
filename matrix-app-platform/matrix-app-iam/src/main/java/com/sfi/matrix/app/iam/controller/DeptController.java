@@ -1,16 +1,16 @@
 package com.sfi.matrix.app.iam.controller;
 
-import com.sfi.matrix.boot.common.annotation.OperateLog;
+import com.sfi.matrix.boot.core.annotation.OperateLog;
 import com.sfi.matrix.app.iam.constant.IamConstants;
 import com.sfi.matrix.app.iam.dto.DeptRequest;
 import com.sfi.matrix.app.iam.entity.SysDept;
 import com.sfi.matrix.app.iam.service.DeptService;
-import com.sfi.matrix.boot.common.request.IdRequest;
-import com.sfi.matrix.boot.common.result.R;
-import com.sfi.matrix.boot.starter.security.identity.LoginContext;
-import com.sfi.matrix.boot.starter.crud.BaseCrudController;
-import com.sfi.matrix.boot.starter.security.permission.CrudPerm;
-import com.sfi.matrix.boot.starter.security.permission.RequirePerm;
+import com.sfi.matrix.boot.core.request.IdRequest;
+import com.sfi.matrix.boot.core.result.R;
+import com.sfi.matrix.boot.core.identity.LoginContext;
+import com.sfi.matrix.boot.web.crud.BaseCrudController;
+import com.sfi.matrix.boot.web.security.permission.CrudPerm;
+import com.sfi.matrix.boot.web.security.permission.RequirePerm;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;

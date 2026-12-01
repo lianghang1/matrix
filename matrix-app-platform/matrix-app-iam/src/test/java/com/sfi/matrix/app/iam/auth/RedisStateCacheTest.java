@@ -1,6 +1,6 @@
 package com.sfi.matrix.app.iam.auth;
 
-import com.sfi.matrix.boot.common.util.JsonUtils;
+import com.sfi.matrix.boot.core.util.JsonUtils;
 import com.sfi.matrix.boot.starter.redis.RedisOps;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

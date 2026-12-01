@@ -4,10 +4,10 @@ import com.sfi.matrix.app.iam.constant.IamConstants;
 import com.sfi.matrix.app.iam.entity.SysRole;
 import com.sfi.matrix.app.iam.repository.SysRoleRepository;
 import com.sfi.matrix.app.iam.repository.SysUserRoleRepository;
-import com.sfi.matrix.boot.common.datascope.DataScopeType;
-import com.sfi.matrix.boot.common.exception.BizException;
-import com.sfi.matrix.boot.common.exception.GlobalErrorCode;
-import com.sfi.matrix.boot.starter.data.jpa.service.BaseService;
+import com.sfi.matrix.boot.core.datascope.DataScopeType;
+import com.sfi.matrix.boot.core.exception.BizException;
+import com.sfi.matrix.boot.core.exception.GlobalErrorCode;
+import com.sfi.matrix.boot.data.jpa.service.BaseService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

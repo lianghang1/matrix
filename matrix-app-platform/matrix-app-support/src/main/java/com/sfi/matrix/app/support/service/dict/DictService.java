@@ -1,17 +1,17 @@
 package com.sfi.matrix.app.support.service.dict;
 
-import com.sfi.matrix.boot.common.contract.PlatformTenantProvider;
+import com.sfi.matrix.boot.core.contract.PlatformTenantProvider;
 import com.sfi.matrix.app.support.constant.SupportConstants;
 import com.sfi.matrix.app.support.entity.SysDict;
 import com.sfi.matrix.app.support.entity.SysDictOption;
 import com.sfi.matrix.app.support.repository.dict.SysDictOptionRepository;
 import com.sfi.matrix.app.support.repository.dict.SysDictRepository;
-import com.sfi.matrix.boot.common.exception.BizException;
-import com.sfi.matrix.boot.common.exception.GlobalErrorCode;
-import com.sfi.matrix.boot.starter.data.jpa.logicdelete.DeletedFieldAccessor;
-import com.sfi.matrix.boot.starter.data.jpa.service.BaseService;
-import com.sfi.matrix.boot.starter.security.identity.LoginContext;
-import com.sfi.matrix.boot.starter.tenant.annotation.TenantIgnore;
+import com.sfi.matrix.boot.core.exception.BizException;
+import com.sfi.matrix.boot.core.exception.GlobalErrorCode;
+import com.sfi.matrix.boot.data.jpa.logicdelete.DeletedFieldAccessor;
+import com.sfi.matrix.boot.data.jpa.service.BaseService;
+import com.sfi.matrix.boot.core.identity.LoginContext;
+import com.sfi.matrix.boot.data.tenant.annotation.TenantIgnore;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;

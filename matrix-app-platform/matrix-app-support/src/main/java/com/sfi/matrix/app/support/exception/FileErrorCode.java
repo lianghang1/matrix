@@ -1,6 +1,6 @@
 package com.sfi.matrix.app.support.exception;
 
-import com.sfi.matrix.boot.common.exception.ErrorCode;
+import com.sfi.matrix.boot.core.exception.ErrorCode;
 
 /**
  * 文件系统业务错误码（6xxx 段）。
