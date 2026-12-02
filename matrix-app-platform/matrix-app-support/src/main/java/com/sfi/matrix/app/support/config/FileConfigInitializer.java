@@ -37,8 +37,12 @@ public class FileConfigInitializer implements ApplicationRunner {
     private static final String STORAGE_CONFIG_ID = "local";
     private static final String STORAGE_CHANNEL_CODE = "local";
 
-    /** 本地存储根目录，可用配置覆盖；与服务器约定目录保持一致 */
-    @Value("${matrix.file.local-base-path:/opt/matrix/file-storage}")
+    /**
+     * 本地存储根目录，部署时须配置为 nginx 可见路径并以 / 结尾
+     * （如 1Panel：宿主机 /opt/1panel/www/matrix-files/ == 容器 /www/matrix-files/，
+     * 通过 --matrix.file.local-base-path= 显式覆盖，与 nginx alias 保持一致）。
+     */
+    @Value("${matrix.file.local-base-path:/opt/matrix/file-storage/}")
     private String localBasePath;
 
     /** 本地存储对外访问域名，留空则走相对路径 */
@@ -99,7 +103,11 @@ public class FileConfigInitializer implements ApplicationRunner {
 
         // ② 本地存储渠道配置（DbFileConfigProvider / conflux 文件网关用）
         //    attr 键对齐官方 LocalConfig 字段：basePath / domain
-        String storageJson = "{\"basePath\":\"" + escapeJson(localBasePath)
+        //    basePath 必须以 / 结尾：conflux local-plus 直接拼 basePath + objectKey，
+        //    少了尾斜杠会拼成 /opt/matrix/file-storagedefault/xxx（目录名被粘连），
+        //    导致文件落到错误目录、nginx internal location 找不到文件而 404。
+        String normalizedBasePath = normalizeBasePath(localBasePath);
+        String storageJson = "{\"basePath\":\"" + escapeJson(normalizedBasePath)
                 + "\",\"domain\":\"" + escapeJson(localDomain) + "\"}";
         seedIfAbsent(platformTenantId, STORAGE_GROUP_PREFIX + STORAGE_CONFIG_ID,
                 STORAGE_CHANNEL_CODE, storageJson, "JSON",
@@ -127,6 +135,14 @@ public class FileConfigInitializer implements ApplicationRunner {
             // 并发启动或已由其他途径写入时冲突，视为已存在，幂等返回
             log.debug("文件配置已存在，跳过初始化: group={} key={} {}", group, key, e.getMessage());
         }
+    }
+
+    /** 存储根目录统一补尾斜杠：conflux local-plus 直接拼 basePath + objectKey，缺尾斜杠会粘连目录名。 */
+    static String normalizeBasePath(String path) {
+        if (path == null || path.isEmpty()) {
+            return path;
+        }
+        return path.endsWith("/") ? path : path + "/";
     }
 
     /** 简单转义，避免路径/domain 中的反斜杠或引号破坏 JSON */
