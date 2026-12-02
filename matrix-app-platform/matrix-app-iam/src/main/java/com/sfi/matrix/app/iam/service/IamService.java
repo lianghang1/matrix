@@ -438,6 +438,7 @@ public class IamService implements com.sfi.matrix.boot.core.contract.PlatformTen
      * encodedPassword 由 Controller 编码后传入。
      */
     @Transactional(rollbackFor = Exception.class)
+    @TenantIgnore
     public SysUser createUserFull(String username, String encodedPassword, String nickname,
                                   String mobile, String email, Integer status, Integer maxSessions,
                                   Integer sex, String remark, String tenantId, Long deptId,
@@ -464,6 +465,7 @@ public class IamService implements com.sfi.matrix.boot.core.contract.PlatformTen
 
     /** 修改用户（聚合）：账号资料 + 资料 + 归属部门 + 角色，一次事务。 */
     @Transactional(rollbackFor = Exception.class)
+    @TenantIgnore
     public SysUser updateUserFull(Long id, String nickname, String mobile, String email,
                                   String accountType, Integer status, Integer maxSessions,
                                   Integer sex, String remark, String tenantId, Long deptId,
