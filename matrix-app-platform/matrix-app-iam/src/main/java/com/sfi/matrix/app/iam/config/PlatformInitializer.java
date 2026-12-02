@@ -109,6 +109,9 @@ public class PlatformInitializer implements ApplicationRunner {
         // 审计查询独立权限点：审计管理员角色专属，与用户管理权限隔离
         seed(IamConstants.PERM_AUDIT, "审计日志", "C", 100,
                 "/api/audit/**");
+        // 在线会话独立权限点：查全部会话/踢人只授权给管理角色，普通账号不可越权
+        seed(IamConstants.PERM_ONLINE, "在线会话", "C", 110,
+                "/api/auth/online-all,/api/auth/kick-out");
     }
 
     private void seed(String permission, String name, String type, int sortNo, String apiPattern) {

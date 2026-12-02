@@ -480,6 +480,37 @@ class IamEndToEndTest {
         assertNotNull(auditMenu, "审计权限菜单应已播种");
         // 平台超管动态取全部 PLATFORM 菜单，故含审计权限；普通用户管理权限码与审计权限码不同
         assertNotEquals(IamConstants.PERM_USER, IamConstants.PERM_AUDIT, "审计权限码必须与用户管理权限码隔离");
+
+        // 在线会话越权防护：在线会话权限码已播种为平台菜单，超管动态获得
+        SysMenu onlineMenu = menuRepository.findByPermissionAndDeletedFalse(IamConstants.PERM_ONLINE).orElse(null);
+        assertNotNull(onlineMenu, "在线会话权限菜单应已播种");
+        // 超管可访问全部在线会话
+        mockMvc.perform(get("/api/auth/online-all")
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk());
+        // 普通用户（lisi 无任何菜单授权，无 PERM_ONLINE）访问被拒 403
+        Map<String, String> lisiLogin = new HashMap<>();
+        lisiLogin.put("authType", "PASSWORD");
+        lisiLogin.put("username", "lisi");
+        lisiLogin.put("password", "admin123");
+        lisiLogin.put("tenantCode", "PLATFORM");
+        JsonNode lisiData = ok(postJson("/api/auth/login", lisiLogin, null));
+        String lisiToken = lisiData.path("token").asText();
+        // 框架约定 HTTP 恒 200，权限拒绝语义在响应体 R.code（FORBIDDEN=1003）
+        MvcResult deniedList = mockMvc.perform(get("/api/auth/online-all")
+                        .header("Authorization", "Bearer " + lisiToken))
+                .andExpect(status().isOk()).andReturn();
+        assertTrue(deniedList.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8)
+                .contains("\"code\":1003"), "普通用户查全部在线会话应被拒(code=1003)");
+        Map<String, Object> kickReq = new HashMap<>();
+        kickReq.put("accountId", "1");
+        MvcResult deniedKick = mockMvc.perform(post("/api/auth/kick-out")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(kickReq).getBytes(java.nio.charset.StandardCharsets.UTF_8))
+                        .header("Authorization", "Bearer " + lisiToken))
+                .andExpect(status().isOk()).andReturn();
+        assertTrue(deniedKick.getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8)
+                .contains("\"code\":1003"), "普通用户踢人应被拒(code=1003)");
     }
 
     @Test

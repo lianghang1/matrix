@@ -1,5 +1,6 @@
 package com.sfi.matrix.app.iam.controller;
 
+import com.sfi.matrix.app.iam.constant.IamConstants;
 import com.sfi.matrix.app.iam.dto.LoginAuditInfo;
 import com.sfi.matrix.app.iam.service.AuditService;
 import com.sfi.matrix.app.iam.auth.AuthService;
@@ -21,6 +22,7 @@ import com.sfi.matrix.boot.web.security.anonymous.Anonymous;
 import com.sfi.matrix.boot.web.security.captcha.CaptchaService;
 import com.sfi.matrix.boot.core.identity.LoginContext;
 import com.sfi.matrix.boot.core.identity.LoginUser;
+import com.sfi.matrix.boot.web.security.permission.RequirePerm;
 import com.sfi.matrix.boot.web.security.policy.LoginFailureGuard;
 import com.sfi.matrix.boot.web.security.policy.PasswordPolicyValidator;
 import com.sfi.matrix.boot.web.security.token.SessionInfo;
@@ -226,6 +228,7 @@ public class AuthController {
     }
 
     /** 全部在线会话（平台管理，踢人用 token 调 logout 或本类踢人接口） */
+    @RequirePerm(IamConstants.PERM_ONLINE)
     @GetMapping("/online-all")
     public R<List<Map<String, Object>>> onlineAll() {
         return R.ok(tokenService.listAllOnlineSessions().entrySet().stream().map(e -> {
@@ -237,6 +240,7 @@ public class AuthController {
     }
 
     /** 踢人：使某账号所有会话立即失效（改密/封禁场景） */
+    @RequirePerm(IamConstants.PERM_ONLINE)
     @PostMapping("/kick-out")
     public R<Void> kickOut(@Valid @RequestBody KickOutRequest req) {
         tokenService.revokeAll(req.getAccountId());

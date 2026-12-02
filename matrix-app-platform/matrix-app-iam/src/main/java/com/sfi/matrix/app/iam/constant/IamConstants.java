@@ -68,6 +68,8 @@ public final class IamConstants {
     public static final String PERM_USER = "platform:user:list";
     /** 审计查询（登录日志/操作日志）——独立权限点，与用户管理隔离 */
     public static final String PERM_AUDIT = "platform:audit:list";
+    /** 在线会话管理（查全部会话/踢人）——独立权限点，仅授权的管理角色可访问 */
+    public static final String PERM_ONLINE = "platform:online:list";
     /** 部门管理 */
     public static final String PERM_DEPT = "platform:dept:list";
     /** 角色管理（含授权） */
