@@ -1,6 +1,11 @@
 server:
   port: 8080
 
+# 生产口令治理（matrix-boot 框架能力）：
+# 1) prod profile 启动时，secret-guard 会校验 DB/Redis/平台管理员口令是否为默认弱值，命中即拒绝启动；
+# 2) 敏感口令可写为 ENC(密文)，密钥走环境变量 MATRIX_CONFIG_CRYPTO_KEY（不落配置文件），
+#    算法由 MATRIX_CONFIG_CRYPTO_ALGORITHM 指定（AES/SM4，默认 AES）；
+# 3) dev/test 不受守卫影响，保留下列默认值便于本地开发。
 spring:
   application:
     name: matrix-app-cemetery

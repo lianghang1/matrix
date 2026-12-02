@@ -61,6 +61,8 @@ public class PlatformInitializer implements ApplicationRunner {
         iamService.initPlatformDomain();
         if (seedMenus) {
             seedPlatformMenus();
+            // 审计管理员角色需在菜单播种之后初始化（按 PERM_AUDIT 授权审计菜单）
+            iamService.initAuditAdminRole();
         }
         if (adminEnabled) {
             passwordPolicyValidator.validate(adminPassword);
@@ -82,7 +84,7 @@ public class PlatformInitializer implements ApplicationRunner {
         seed(IamConstants.PERM_PACKAGE, "套餐管理", "C", 20,
                 "/api/iam/package/**");
         seed(IamConstants.PERM_USER, "用户管理", "C", 30,
-                "/api/iam/user/**,/api/audit/**");
+                "/api/iam/user/**");
         seed(IamConstants.PERM_DEPT, "部门管理", "C", 40,
                 "/api/iam/dept/**");
         seed(IamConstants.PERM_ROLE, "角色管理", "C", 50,
@@ -104,6 +106,9 @@ public class PlatformInitializer implements ApplicationRunner {
                 "GET:/api/file/**");
         seed(IamConstants.PERM_FILE_SAVE, "文件维护", "C", 91,
                 "POST:/api/file/**");
+        // 审计查询独立权限点：审计管理员角色专属，与用户管理权限隔离
+        seed(IamConstants.PERM_AUDIT, "审计日志", "C", 100,
+                "/api/audit/**");
     }
 
     private void seed(String permission, String name, String type, int sortNo, String apiPattern) {

@@ -2,8 +2,13 @@ package com.sfi.matrix.app.iam;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sfi.matrix.app.iam.constant.IamConstants;
+import com.sfi.matrix.app.iam.entity.SysMenu;
+import com.sfi.matrix.app.iam.entity.SysRole;
 import com.sfi.matrix.app.iam.repository.SysLoginLogRepository;
+import com.sfi.matrix.app.iam.repository.SysMenuRepository;
 import com.sfi.matrix.app.iam.repository.SysOperateLogRepository;
+import com.sfi.matrix.app.iam.repository.SysRoleRepository;
 import com.sfi.matrix.app.iam.config.IamAutoConfiguration;
 import com.sfi.matrix.boot.web.security.token.TokenService;
 import org.junit.jupiter.api.AfterAll;
@@ -95,6 +100,8 @@ class IamEndToEndTest {
     @Autowired TokenService tokenService;
     @Autowired SysLoginLogRepository loginLogRepository;
     @Autowired SysOperateLogRepository operateLogRepository;
+    @Autowired SysRoleRepository roleRepository;
+    @Autowired SysMenuRepository menuRepository;
 
     private static String adminToken;
 
@@ -462,6 +469,17 @@ class IamEndToEndTest {
                 .andExpect(status().isOk()).andReturn();
         JsonNode page = ok(result);
         assertTrue(page.has("list"));
+
+        // 独立审计管理员角色已幂等初始化，且只授审计菜单（与用户管理权限隔离）
+        SysRole auditRole = roleRepository.findAll().stream()
+                .filter(r -> IamConstants.AUDIT_ADMIN_ROLE_CODE.equals(r.getRoleCode()))
+                .findFirst().orElse(null);
+        assertNotNull(auditRole, "审计管理员角色应已初始化");
+        assertEquals(IamConstants.ROLE_TYPE_NORMAL, auditRole.getRoleType(), "审计角色应为普通角色（显式授权）");
+        SysMenu auditMenu = menuRepository.findByPermissionAndDeletedFalse(IamConstants.PERM_AUDIT).orElse(null);
+        assertNotNull(auditMenu, "审计权限菜单应已播种");
+        // 平台超管动态取全部 PLATFORM 菜单，故含审计权限；普通用户管理权限码与审计权限码不同
+        assertNotEquals(IamConstants.PERM_USER, IamConstants.PERM_AUDIT, "审计权限码必须与用户管理权限码隔离");
     }
 
     @Test

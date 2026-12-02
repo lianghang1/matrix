@@ -821,6 +821,44 @@ public class IamService implements com.sfi.matrix.boot.core.contract.PlatformTen
     }
 
     /**
+     * 初始化审计管理员角色（幂等）：建 AUDIT_ADMIN 普通角色并只授予审计菜单。
+     *
+     * <p>必须在平台菜单播种之后调用——审计菜单（{@link IamConstants#PERM_AUDIT}）由
+     * PlatformInitializer.seedPlatformMenus 建立，此处按权限码查到后再授权，故此时序不可颠倒。
+     * 角色为 NORMAL 类型（非隐式超管），权限走 sys_role_menu 显式授权，只有审计菜单，
+     * 与用户管理等业务权限隔离。幂等：角色与授权均已存在时不做任何写入。</p>
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void initAuditAdminRole() {
+        SysTenant platform = tenantRepository.findByTenantCodeAndDeletedFalse(IamConstants.PLATFORM_TENANT_CODE)
+                .orElse(null);
+        if (platform == null) {
+            return; // 平台域未初始化，交由后续启动补齐
+        }
+        String tenantId = platform.getId().toString();
+        SysRole role = roleRepository.findByRoleCodeAndTenantIdAndDeletedFalse(
+                IamConstants.AUDIT_ADMIN_ROLE_CODE, tenantId).orElseGet(() -> {
+            SysRole r = new SysRole();
+            r.setRoleCode(IamConstants.AUDIT_ADMIN_ROLE_CODE);
+            r.setRoleName("审计管理员");
+            r.setTenantId(tenantId);
+            r.setRoleType(IamConstants.ROLE_TYPE_NORMAL);
+            r.setBuiltIn(Boolean.TRUE);
+            r.setSortNo(1);
+            return roleRepository.save(r);
+        });
+        SysMenu auditMenu = menuRepository.findByPermissionAndDeletedFalse(IamConstants.PERM_AUDIT).orElse(null);
+        if (auditMenu == null) {
+            return; // 菜单未播种，交由后续启动补齐
+        }
+        List<Long> granted = roleMenuRepository.findByRoleIdAndTenantIdAndDeletedFalse(role.getId(), tenantId)
+                .stream().map(SysRoleMenu::getMenuId).collect(Collectors.toList());
+        if (!granted.contains(auditMenu.getId())) {
+            grantMenus(role.getId(), Collections.singletonList(auditMenu.getId()), tenantId);
+        }
+    }
+
+    /**
      * 初始化平台超管账号（幂等）：建账号 → 挂 PLATFORM 租户 → 授 PLATFORM_ADMIN 角色。
      * 菜单不落库，权限由 roleType 动态推导。
      */

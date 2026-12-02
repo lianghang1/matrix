@@ -22,7 +22,7 @@ import javax.servlet.http.HttpServletRequest;
  *
  * @author lianghang
  */
-@RequirePerm(IamConstants.PERM_USER)
+@RequirePerm(IamConstants.PERM_AUDIT)
 @RestController
 @RequestMapping("/api/audit")
 public class AuditController {

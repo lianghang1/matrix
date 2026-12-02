@@ -24,6 +24,8 @@ public final class IamConstants {
     // ===== 内置角色编码（初始化幂等用；判断行为看 roleType，不看编码） =====
     public static final String PLATFORM_ADMIN_ROLE_CODE = "PLATFORM_ADMIN";
     public static final String TENANT_ADMIN_ROLE_CODE = "TENANT_ADMIN";
+    /** 审计管理员：NORMAL 角色，仅显式授予审计菜单，与用户管理等业务权限隔离 */
+    public static final String AUDIT_ADMIN_ROLE_CODE = "AUDIT_ADMIN";
 
     // ===== 平台默认租户 =====
     /**
@@ -64,6 +66,8 @@ public final class IamConstants {
     public static final String PERM_PACKAGE = "platform:package:list";
     /** 用户管理 */
     public static final String PERM_USER = "platform:user:list";
+    /** 审计查询（登录日志/操作日志）——独立权限点，与用户管理隔离 */
+    public static final String PERM_AUDIT = "platform:audit:list";
     /** 部门管理 */
     public static final String PERM_DEPT = "platform:dept:list";
     /** 角色管理（含授权） */
