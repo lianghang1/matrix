@@ -112,6 +112,11 @@ public class PlatformInitializer implements ApplicationRunner {
         // 在线会话独立权限点：查全部会话/踢人只授权给管理角色，普通账号不可越权
         seed(IamConstants.PERM_ONLINE, "在线会话", "C", 110,
                 "/api/auth/online-all,/api/auth/kick-out");
+        // 消息中心：读权限守护查询端点，写权限守护模板/发送/重发端点
+        seed(IamConstants.PERM_MESSAGE, "消息中心", "C", 120,
+                "GET:/api/message/**");
+        seed(IamConstants.PERM_MESSAGE_SAVE, "消息维护", "C", 121,
+                "POST:/api/message/**");
     }
 
     private void seed(String permission, String name, String type, int sortNo, String apiPattern) {

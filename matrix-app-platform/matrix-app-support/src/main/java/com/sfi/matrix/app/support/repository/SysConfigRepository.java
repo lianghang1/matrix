@@ -24,4 +24,7 @@ public interface SysConfigRepository extends JpaRepository<SysConfig, Long> {
 
     List<SysConfig> findByTenantIdAndConfigGroupAndDeletedFalseOrderByConfigKeyAsc(
             String tenantId, String configGroup);
+
+    /** 按配置分组前缀查询（通知/文件渠道配置枚举用，如 conflux.notify.*） */
+    List<SysConfig> findByConfigGroupStartingWithAndDeletedFalse(String configGroupPrefix);
 }

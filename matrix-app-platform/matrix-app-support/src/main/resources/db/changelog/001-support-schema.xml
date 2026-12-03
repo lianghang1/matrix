@@ -169,4 +169,106 @@
         </createTable>
     </changeSet>
 
+    <!-- 消息模板：统一消息中心的模板定义，一个模板覆盖多渠道内容 -->
+    <changeSet id="support-001-sys-message-template" author="lianghang">
+        <createTable tableName="sys_message_template" remarks="消息模板">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_sys_message_template"/>
+            </column>
+            <column name="tenant_id" type="VARCHAR(64)" remarks="租户ID"/>
+            <column name="template_code" type="VARCHAR(64)" remarks="模板编码">
+                <constraints nullable="false"/>
+            </column>
+            <column name="template_name" type="VARCHAR(128)" remarks="模板名称"/>
+            <column name="template_type" type="VARCHAR(64)" remarks="模板分类 business/audit/alert"/>
+            <column name="channel_contents" type="CLOB" remarks="渠道内容JSON {channel:{title,content}}"/>
+            <column name="variables" type="CLOB" remarks="变量说明JSON {var:说明}"/>
+            <column name="default_channel" type="VARCHAR(64)" remarks="默认渠道编码"/>
+            <column name="status" type="INT" defaultValueNumeric="1" remarks="1启用 0停用">
+                <constraints nullable="false"/>
+            </column>
+            <column name="remark" type="VARCHAR(255)"/>
+            <column name="create_time" type="DATETIME"><constraints nullable="false"/></column>
+            <column name="update_time" type="DATETIME"/>
+            <column name="create_by" type="VARCHAR(64)"/>
+            <column name="update_by" type="VARCHAR(64)"/>
+            <column name="deleted" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="sys_message_template"
+                             columnNames="tenant_id, template_code, deleted"
+                             constraintName="uk_sys_msg_tpl_code"/>
+    </changeSet>
+
+    <!-- 消息记录：待发队列 + 发送台账 -->
+    <changeSet id="support-001-sys-message" author="lianghang">
+        <createTable tableName="sys_message" remarks="统一消息记录">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_sys_message"/>
+            </column>
+            <column name="tenant_id" type="VARCHAR(64)" remarks="租户ID"/>
+            <column name="biz_id" type="VARCHAR(128)" remarks="业务流水号（幂等键）"/>
+            <column name="template_code" type="VARCHAR(64)" remarks="来源模板编码"/>
+            <column name="channel_code" type="VARCHAR(64)" remarks="目标渠道编码"/>
+            <column name="config_id" type="VARCHAR(64)" remarks="conflux-notify配置标识"/>
+            <column name="recipient" type="VARCHAR(255)" remarks="接收人"/>
+            <column name="recipient_name" type="VARCHAR(128)" remarks="接收人展示名"/>
+            <column name="title" type="VARCHAR(255)" remarks="渲染后标题"/>
+            <column name="content" type="CLOB" remarks="渲染后正文"/>
+            <column name="params" type="CLOB" remarks="渲染参数快照JSON"/>
+            <column name="status" type="VARCHAR(16)" defaultValue="PENDING" remarks="PENDING/SENDING/SUCCESS/FAILED">
+                <constraints nullable="false"/>
+            </column>
+            <column name="retry_count" type="INT" defaultValueNumeric="0" remarks="已重试次数"/>
+            <column name="max_retry" type="INT" defaultValueNumeric="3" remarks="最大重试次数"/>
+            <column name="next_send_time" type="DATETIME" remarks="下次可发送时间（失败退避）"/>
+            <column name="sent_time" type="DATETIME" remarks="发送成功时间"/>
+            <column name="fail_reason" type="VARCHAR(512)" remarks="最近失败原因"/>
+            <column name="create_time" type="DATETIME"><constraints nullable="false"/></column>
+            <column name="update_time" type="DATETIME"/>
+            <column name="create_by" type="VARCHAR(64)"/>
+            <column name="update_by" type="VARCHAR(64)"/>
+            <column name="deleted" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+        </createTable>
+        <createIndex tableName="sys_message" indexName="idx_sys_message_status">
+            <column name="status"/>
+            <column name="next_send_time"/>
+        </createIndex>
+        <createIndex tableName="sys_message" indexName="idx_sys_message_biz">
+            <column name="biz_id"/>
+            <column name="channel_code"/>
+            <column name="recipient"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 站内信：站内消息出口落地表，铃铛数据源 -->
+    <changeSet id="support-001-sys-user-message" author="lianghang">
+        <createTable tableName="sys_user_message" remarks="站内信">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_sys_user_message"/>
+            </column>
+            <column name="tenant_id" type="VARCHAR(64)" remarks="租户ID"/>
+            <column name="account_id" type="VARCHAR(64)" remarks="接收人账号ID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="title" type="VARCHAR(255)" remarks="消息标题"/>
+            <column name="content" type="CLOB" remarks="消息正文"/>
+            <column name="category" type="VARCHAR(64)" remarks="分类 business/audit/alert/system"/>
+            <column name="message_id" type="BIGINT" remarks="来源消息记录ID"/>
+            <column name="biz_id" type="VARCHAR(128)" remarks="关联业务流水号"/>
+            <column name="read_flag" type="BOOLEAN" defaultValueBoolean="false" remarks="是否已读">
+                <constraints nullable="false"/>
+            </column>
+            <column name="read_time" type="DATETIME" remarks="阅读时间"/>
+            <column name="create_time" type="DATETIME"><constraints nullable="false"/></column>
+            <column name="update_time" type="DATETIME"/>
+            <column name="create_by" type="VARCHAR(64)"/>
+            <column name="update_by" type="VARCHAR(64)"/>
+            <column name="deleted" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+        </createTable>
+        <createIndex tableName="sys_user_message" indexName="idx_sys_user_msg_account">
+            <column name="account_id"/>
+            <column name="read_flag"/>
+        </createIndex>
+    </changeSet>
+
 </databaseChangeLog>

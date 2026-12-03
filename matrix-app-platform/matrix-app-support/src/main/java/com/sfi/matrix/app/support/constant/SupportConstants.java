@@ -42,4 +42,8 @@ public final class SupportConstants {
     public static final String PERM_FILE = "platform:file:list";
     /** 文件维护（写：上传/删除） */
     public static final String PERM_FILE_SAVE = "platform:file:save";
+    /** 消息中心（读：模板/消息记录/消息配置/站内信） */
+    public static final String PERM_MESSAGE = "platform:message:list";
+    /** 消息中心维护（写：模板/消息/配置/发送） */
+    public static final String PERM_MESSAGE_SAVE = "platform:message:save";
 }

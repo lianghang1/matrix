@@ -90,4 +90,8 @@ public final class IamConstants {
     public static final String PERM_FILE = "platform:file:list";
     /** 文件维护（写）——与 support.SupportConstants.PERM_FILE_SAVE 值一致 */
     public static final String PERM_FILE_SAVE = "platform:file:save";
+    /** 消息中心（读）——与 support.SupportConstants.PERM_MESSAGE 值一致 */
+    public static final String PERM_MESSAGE = "platform:message:list";
+    /** 消息中心维护（写）——与 support.SupportConstants.PERM_MESSAGE_SAVE 值一致 */
+    public static final String PERM_MESSAGE_SAVE = "platform:message:save";
 }

@@ -37,6 +37,11 @@
             <groupId>com.sfi.matrix.boot</groupId>
             <artifactId>matrix-boot-starter-redis</artifactId>
         </dependency>
+        <!-- 消息发送驱动任务：自带极简调度引擎（job.engine=simple），AbstractJob 规范保证将来可切 PowerJob -->
+        <dependency>
+            <groupId>com.sfi.matrix.boot</groupId>
+            <artifactId>matrix-boot-starter-job</artifactId>
+        </dependency>
         <!-- 敏感参数（如支付密钥）选择性存储加密：DataCipher SPI -->
         <dependency>
             <groupId>com.sfi.matrix.boot</groupId>
@@ -51,6 +56,15 @@
         <dependency>
             <groupId>com.sfi.conflux</groupId>
             <artifactId>conflux-auth-core</artifactId>
+        </dependency>
+        <!-- 消息中心第三方渠道出口：conflux-notify 统一网关，渠道配置由 DbNotificationConfigProvider 从 DB 提供 -->
+        <dependency>
+            <groupId>com.sfi.conflux</groupId>
+            <artifactId>conflux-notify-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.sfi.conflux</groupId>
+            <artifactId>conflux-notify-core</artifactId>
         </dependency>
         <!-- 端到端测试需要完整平台上下文（租户/菜单初始化）；主代码已改用 PlatformTenantProvider 契约，无反向依赖 -->
         <dependency>
