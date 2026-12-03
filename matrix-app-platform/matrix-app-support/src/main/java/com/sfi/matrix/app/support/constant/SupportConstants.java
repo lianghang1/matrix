@@ -46,4 +46,12 @@ public final class SupportConstants {
     public static final String PERM_MESSAGE = "platform:message:list";
     /** 消息中心维护（写：模板/消息/配置/发送） */
     public static final String PERM_MESSAGE_SAVE = "platform:message:save";
+    /** 定时任务管理（读：任务列表/执行日志） */
+    public static final String PERM_JOB = "platform:job:list";
+    /** 定时任务维护（写：改cron/启停/立即触发） */
+    public static final String PERM_JOB_SAVE = "platform:job:save";
+    /** 通知公告（读：公告列表/已读统计） */
+    public static final String PERM_NOTICE = "platform:notice:list";
+    /** 通知公告维护（写：发布/撤回/置顶/删除） */
+    public static final String PERM_NOTICE_SAVE = "platform:notice:save";
 }

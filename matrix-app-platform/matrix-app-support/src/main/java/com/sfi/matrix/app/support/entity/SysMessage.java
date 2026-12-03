@@ -95,6 +95,34 @@ public class SysMessage extends BaseEntity {
     @Column(name = "fail_reason")
     private String failReason;
 
+    // ===== 通知公告扩展（bizType=NOTICE 时生效）=====
+    /** MESSAGE 普通消息 / NOTICE 公告 */
+    @Column(name = "biz_type")
+    private String bizType = "MESSAGE";
+
+    /** 公告范围：ALL / ROLE / DEPT / SPECIFIED */
+    @Column(name = "scope_type")
+    private String scopeType;
+
+    /** 公告范围值：角色/部门 ID 列表 JSON */
+    @Column(name = "scope_value")
+    private String scopeValue;
+
+    /** 公告置顶 */
+    @Column(name = "top_flag")
+    private Boolean topFlag = Boolean.FALSE;
+
+    /** 公告发布状态：PUBLISHED / WITHDRAWN */
+    @Column(name = "publish_status")
+    private String publishStatus;
+
+    @Column(name = "publish_time")
+    private java.time.LocalDateTime publishTime;
+
+    /** 发布人 accountId */
+    @Column(name = "publisher")
+    private String publisher;
+
     @Column(name = "deleted")
     private Boolean deleted = Boolean.FALSE;
 }

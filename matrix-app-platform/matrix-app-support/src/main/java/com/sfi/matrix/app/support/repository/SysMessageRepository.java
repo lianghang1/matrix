@@ -38,4 +38,23 @@ public interface SysMessageRepository extends JpaRepository<SysMessage, Long> {
     List<SysMessage> findByStatusAndDeletedFalseOrderByIdAsc(String status);
 
     List<SysMessage> findByStatusInAndDeletedFalseOrderByIdAsc(List<String> statuses);
+
+    /** 公告按 bizId 查全部接收人记录（发布/撤回/置顶用） */
+    List<SysMessage> findByBizIdAndBizTypeAndDeletedFalse(String bizId, String bizType);
+
+    /** 公告列表：查全部公告记录（按 bizId 聚合由 Service 完成，公告量小） */
+    List<SysMessage> findByBizTypeAndDeletedFalseOrderByIdDesc(String bizType);
+
+    /** 撤回公告：批量改发布状态 */
+    @Modifying
+    @Query("update SysMessage m set m.publishStatus = :status " +
+            "where m.bizId = :bizId and m.bizType = 'NOTICE' and m.deleted = false")
+    int updatePublishStatus(@Param("bizId") String bizId, @Param("status") String status);
+
+    /** 置顶公告：批量改置顶标记 */
+    @Modifying
+    @Query("update SysMessage m set m.topFlag = :top " +
+            "where m.bizId = :bizId and m.bizType = 'NOTICE' and m.deleted = false")
+    int updateTopFlag(@Param("bizId") String bizId, @Param("top") boolean top);
+
 }

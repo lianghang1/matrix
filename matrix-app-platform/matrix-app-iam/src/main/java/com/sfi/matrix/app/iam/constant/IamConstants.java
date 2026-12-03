@@ -94,4 +94,12 @@ public final class IamConstants {
     public static final String PERM_MESSAGE = "platform:message:list";
     /** 消息中心维护（写）——与 support.SupportConstants.PERM_MESSAGE_SAVE 值一致 */
     public static final String PERM_MESSAGE_SAVE = "platform:message:save";
+    /** 定时任务管理（读）——与 support.SupportConstants.PERM_JOB 值一致 */
+    public static final String PERM_JOB = "platform:job:list";
+    /** 定时任务维护（写）——与 support.SupportConstants.PERM_JOB_SAVE 值一致 */
+    public static final String PERM_JOB_SAVE = "platform:job:save";
+    /** 通知公告（读）——与 support.SupportConstants.PERM_NOTICE 值一致 */
+    public static final String PERM_NOTICE = "platform:notice:list";
+    /** 通知公告维护（写）——与 support.SupportConstants.PERM_NOTICE_SAVE 值一致 */
+    public static final String PERM_NOTICE_SAVE = "platform:notice:save";
 }

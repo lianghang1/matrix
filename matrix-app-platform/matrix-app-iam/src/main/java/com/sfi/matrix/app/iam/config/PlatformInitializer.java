@@ -117,6 +117,16 @@ public class PlatformInitializer implements ApplicationRunner {
                 "GET:/api/message/**");
         seed(IamConstants.PERM_MESSAGE_SAVE, "消息维护", "C", 121,
                 "POST:/api/message/**");
+        // 定时任务：读权限守护列表/日志，写权限守护配置/启停/触发
+        seed(IamConstants.PERM_JOB, "定时任务", "C", 130,
+                "GET:/api/job/**");
+        seed(IamConstants.PERM_JOB_SAVE, "任务维护", "C", 131,
+                "POST:/api/job/**");
+        // 通知公告：读权限守护公告列表/统计，写权限守护发布/撤回/置顶/删除
+        seed(IamConstants.PERM_NOTICE, "通知公告", "C", 140,
+                "GET:/api/notice/**");
+        seed(IamConstants.PERM_NOTICE_SAVE, "公告维护", "C", 141,
+                "POST:/api/notice/**");
     }
 
     private void seed(String permission, String name, String type, int sortNo, String apiPattern) {

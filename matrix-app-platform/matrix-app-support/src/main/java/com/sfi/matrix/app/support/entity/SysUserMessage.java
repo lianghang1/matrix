@@ -66,6 +66,10 @@ public class SysUserMessage extends BaseEntity {
     @Column(name = "read_time")
     private LocalDateTime readTime;
 
+    /** 公告置顶（回写自 sys_message，前端公告 Tab 置顶排序用） */
+    @Column(name = "top_flag")
+    private Boolean topFlag = Boolean.FALSE;
+
     @Column(name = "deleted")
     private Boolean deleted = Boolean.FALSE;
 }

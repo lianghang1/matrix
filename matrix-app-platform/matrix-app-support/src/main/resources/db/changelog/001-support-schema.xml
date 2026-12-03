@@ -223,12 +223,26 @@
             <column name="next_send_time" type="DATETIME" remarks="下次可发送时间（失败退避）"/>
             <column name="sent_time" type="DATETIME" remarks="发送成功时间"/>
             <column name="fail_reason" type="VARCHAR(512)" remarks="最近失败原因"/>
+            <!-- 通知公告扩展：biz_type=NOTICE 时下面字段生效，复用本表不另建 sys_notice -->
+            <column name="biz_type" type="VARCHAR(16)" defaultValue="MESSAGE" remarks="MESSAGE普通消息 NOTICE公告">
+                <constraints nullable="false"/>
+            </column>
+            <column name="scope_type" type="VARCHAR(16)" remarks="公告范围 ALL/ROLE/DEPT/SPECIFIED"/>
+            <column name="scope_value" type="CLOB" remarks="公告范围值（角色/部门ID列表JSON）"/>
+            <column name="top_flag" type="BOOLEAN" defaultValueBoolean="false" remarks="公告置顶"/>
+            <column name="publish_status" type="VARCHAR(16)" remarks="DRAFT/PUBLISHED/WITHDRAWN"/>
+            <column name="publish_time" type="DATETIME" remarks="发布时间"/>
+            <column name="publisher" type="VARCHAR(64)" remarks="发布人accountId"/>
             <column name="create_time" type="DATETIME"><constraints nullable="false"/></column>
             <column name="update_time" type="DATETIME"/>
             <column name="create_by" type="VARCHAR(64)"/>
             <column name="update_by" type="VARCHAR(64)"/>
             <column name="deleted" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
         </createTable>
+        <createIndex tableName="sys_message" indexName="idx_sys_message_notice">
+            <column name="biz_type"/>
+            <column name="publish_status"/>
+        </createIndex>
         <createIndex tableName="sys_message" indexName="idx_sys_message_status">
             <column name="status"/>
             <column name="next_send_time"/>
@@ -259,6 +273,7 @@
                 <constraints nullable="false"/>
             </column>
             <column name="read_time" type="DATETIME" remarks="阅读时间"/>
+            <column name="top_flag" type="BOOLEAN" defaultValueBoolean="false" remarks="公告置顶（回写自sys_message）"/>
             <column name="create_time" type="DATETIME"><constraints nullable="false"/></column>
             <column name="update_time" type="DATETIME"/>
             <column name="create_by" type="VARCHAR(64)"/>
@@ -268,6 +283,54 @@
         <createIndex tableName="sys_user_message" indexName="idx_sys_user_msg_account">
             <column name="account_id"/>
             <column name="read_flag"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 任务管理：平台级任务配置（表覆盖代码默认）+ 近期执行日志 -->
+    <changeSet id="support-002-sys-job" author="lianghang">
+        <createTable tableName="sys_job" remarks="定时任务配置（平台级，覆盖代码注解默认）">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_sys_job"/>
+            </column>
+            <column name="job_key" type="VARCHAR(64)" remarks="任务标识（@Job name清洗后ASCII小写）">
+                <constraints nullable="false"/>
+            </column>
+            <column name="job_name" type="VARCHAR(128)" remarks="展示名"/>
+            <column name="class_name" type="VARCHAR(255)" remarks="实现类全限定名"/>
+            <column name="cron" type="VARCHAR(128)" remarks="cron表达式（覆盖代码默认）"/>
+            <column name="params" type="CLOB" remarks="参数JSON对象，运行时注入JobContext"/>
+            <column name="enabled" type="BOOLEAN" defaultValueBoolean="true" remarks="启停开关">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(255)" remarks="说明"/>
+            <column name="create_time" type="DATETIME"><constraints nullable="false"/></column>
+            <column name="update_time" type="DATETIME"/>
+            <column name="create_by" type="VARCHAR(64)"/>
+            <column name="update_by" type="VARCHAR(64)"/>
+            <column name="deleted" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="sys_job" columnNames="job_key, deleted" constraintName="uk_sys_job_key"/>
+
+        <createTable tableName="sys_job_run_log" remarks="定时任务近期执行日志">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_sys_job_run_log"/>
+            </column>
+            <column name="job_key" type="VARCHAR(64)" remarks="任务标识"/>
+            <column name="job_name" type="VARCHAR(128)" remarks="任务展示名"/>
+            <column name="start_time" type="DATETIME" remarks="开始时间"/>
+            <column name="end_time" type="DATETIME" remarks="结束时间"/>
+            <column name="status" type="VARCHAR(16)" remarks="RUNNING/SUCCESS/FAIL"/>
+            <column name="cost_millis" type="BIGINT" remarks="耗时毫秒"/>
+            <column name="error_msg" type="CLOB" remarks="失败堆栈摘要"/>
+            <column name="trace_id" type="VARCHAR(64)" remarks="链路追踪ID"/>
+            <column name="create_time" type="DATETIME"><constraints nullable="false"/></column>
+            <column name="update_time" type="DATETIME"/>
+            <column name="create_by" type="VARCHAR(64)"/>
+            <column name="update_by" type="VARCHAR(64)"/>
+        </createTable>
+        <createIndex tableName="sys_job_run_log" indexName="idx_sys_job_run_key">
+            <column name="job_key"/>
+            <column name="id"/>
         </createIndex>
     </changeSet>
 

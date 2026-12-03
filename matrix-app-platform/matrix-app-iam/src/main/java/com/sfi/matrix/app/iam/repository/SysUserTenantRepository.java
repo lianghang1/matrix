@@ -23,6 +23,12 @@ public interface SysUserTenantRepository extends JpaRepository<SysUserTenant, Lo
     /** 查账号在指定租户下的归属（切换/建身份用） */
     Optional<SysUserTenant> findByUserIdAndTenantIdAndDeletedFalse(Long userId, String tenantId);
 
+    /** 按租户查全部归属（公告 ALL 范围展开用） */
+    List<SysUserTenant> findByTenantIdAndDeletedFalse(String tenantId);
+
+    /** 按租户 + 部门批量查归属（公告按部门范围展开用） */
+    List<SysUserTenant> findByTenantIdAndDeptIdInAndDeletedFalse(String tenantId, List<Long> deptIds);
+
     void deleteByUserId(Long userId);
 
     /**

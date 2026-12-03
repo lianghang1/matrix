@@ -225,10 +225,12 @@ public class MessageService extends BaseService<SysMessage> {
         um.setAccountId(m.getRecipient());
         um.setTitle(m.getTitle());
         um.setContent(m.getContent());
-        um.setCategory(m.getTemplateCode());
+        // 公告以 bizType 标识分类，普通消息沿用模板编码
+        um.setCategory("NOTICE".equals(m.getBizType()) ? "NOTICE" : m.getTemplateCode());
         um.setMessageId(m.getId());
         um.setBizId(m.getBizId());
         um.setReadFlag(Boolean.FALSE);
+        um.setTopFlag(m.getTopFlag() != null && m.getTopFlag());
         userMessageRepository.save(um);
     }
 
