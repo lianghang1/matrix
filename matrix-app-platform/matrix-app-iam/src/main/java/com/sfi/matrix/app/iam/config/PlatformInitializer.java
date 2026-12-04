@@ -127,6 +127,9 @@ public class PlatformInitializer implements ApplicationRunner {
                 "GET:/api/notice/**");
         seed(IamConstants.PERM_NOTICE_SAVE, "公告维护", "C", 141,
                 "POST:/api/notice/**");
+        // 数据变更痕迹：只读审计，单独权限点，守护列表/详情查询
+        seed(IamConstants.PERM_CHANGE_LOG, "变更痕迹", "C", 150,
+                "GET:/api/change-log/**");
     }
 
     private void seed(String permission, String name, String type, int sortNo, String apiPattern) {

@@ -7,6 +7,9 @@ import com.sfi.conflux.file.config.FileConfigProvider;
 import com.sfi.matrix.app.iam.config.IamAutoConfiguration;
 import com.sfi.matrix.app.support.config.DbAuthConfigProvider;
 import com.sfi.matrix.app.support.config.DbFileConfigProvider;
+import com.sfi.matrix.app.support.entity.SysChangeLog;
+import com.sfi.matrix.app.support.entity.SysConfig;
+import com.sfi.matrix.app.support.repository.SysChangeLogRepository;
 import com.sfi.matrix.app.support.repository.SysConfigRepository;
 import com.sfi.matrix.app.support.repository.dict.SysDictRepository;
 import com.sfi.matrix.app.support.repository.dict.SysDictOptionRepository;
@@ -89,6 +92,7 @@ class SupportEndToEndTest {
     @Autowired SysDictRepository dictRepository;
     @Autowired SysDictOptionRepository dictOptionRepository;
     @Autowired SysConfigRepository configRepository;
+    @Autowired SysChangeLogRepository changeLogRepository;
 
     private static String adminToken;
 
@@ -358,5 +362,64 @@ class SupportEndToEndTest {
                 "登录配置源必须是 Db 版，不能是 starter 默认 yml 版");
         assertInstanceOf(DbFileConfigProvider.class, fileConfigProvider,
                 "文件配置源必须是 Db 版，不能是 starter 默认 yml 版");
+    }
+
+    /** 数据变更痕迹：改 @DataChange 实体 → 异步落痕 → API 列表带字段 diff → 单条详情。 */
+    @Test
+    @Order(9)
+    void configChangeLog() throws Exception {
+        changeLogRepository.deleteAll();
+        String key = "change.log.e2e." + System.nanoTime();
+        SysConfig config = new SysConfig();
+        config.setConfigGroup("DEFAULT");
+        config.setConfigKey(key);
+        config.setConfigValue("v1");
+        configRepository.save(config);
+
+        // 专用池异步落库：短轮询等待，最多 3 秒
+        java.util.List<SysChangeLog> logs = new java.util.ArrayList<>();
+        for (int i = 0; i < 60; i++) {
+            logs = changeLogRepository.findAll();
+            if (!logs.isEmpty()) {
+                break;
+            }
+            Thread.sleep(50);
+        }
+        assertFalse(logs.isEmpty(), "@DataChange 实体变更应异步落一条痕迹");
+        SysChangeLog log = logs.get(0);
+        assertEquals("系统参数", log.getBusinessName());
+        assertEquals("sys_config", log.getTableName());
+        assertEquals("INSERT", log.getOperateType());
+        assertEquals(String.valueOf(config.getId()), log.getRecordId());
+        assertNotNull(log.getChanges());
+        JsonNode changes = objectMapper.readTree(log.getChanges());
+        assertTrue(changes.isArray());
+        boolean hasKey = false;
+        for (JsonNode node : changes) {
+            if ("configKey".equals(node.path("field").asText())) {
+                hasKey = true;
+                assertEquals(key, node.path("newValue").asText());
+            }
+        }
+        assertTrue(hasKey, "应记录 configKey 字段变更");
+
+        // API 按表名 + 记录 ID 精确查（通路② EQ_ 协议）
+        MvcResult list = mockMvc.perform(get("/api/change-log/list")
+                        .param("EQ_tableName", "sys_config")
+                        .param("EQ_recordId", String.valueOf(config.getId()))
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk()).andReturn();
+        JsonNode page = ok(list);
+        assertEquals(1, page.path("total").asInt());
+        JsonNode first = page.path("list").get(0);
+        assertEquals("INSERT", first.path("operateType").asText());
+        assertTrue(first.path("changes").isArray());
+
+        // 单条详情
+        MvcResult detail = mockMvc.perform(get("/api/change-log/" + log.getId())
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk()).andReturn();
+        assertEquals(log.getId().longValue(), ok(detail).path("id").asLong());
+        changeLogRepository.deleteAll();
     }
 }

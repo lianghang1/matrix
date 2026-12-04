@@ -1,5 +1,6 @@
 package com.sfi.matrix.app.support.entity;
 
+import com.sfi.matrix.boot.data.jpa.datachange.DataChange;
 import com.sfi.matrix.boot.data.jpa.entity.BaseEntity;
 import com.sfi.matrix.boot.data.jpa.logicdelete.JpaDeletedFilterAspect;
 import com.sfi.matrix.boot.data.tenant.aspect.JpaTenantFilterAspect;
@@ -19,6 +20,7 @@ import javax.persistence.Table;
  */
 @Entity
 @Table(name = "sys_config")
+@DataChange("系统参数")
 @Filter(name = JpaTenantFilterAspect.FILTER_NAME, condition = "tenant_id = :tenantId")
 @Filter(name = JpaDeletedFilterAspect.FILTER_NAME, condition = "deleted = false")
 public class SysConfig extends BaseEntity {

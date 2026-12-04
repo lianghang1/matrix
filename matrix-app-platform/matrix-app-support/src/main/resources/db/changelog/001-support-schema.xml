@@ -334,4 +334,37 @@
         </createIndex>
     </changeSet>
 
+    <!-- 数据变更痕迹：@DataChange 实体在事务提交后异步落一条痕迹（平台级审计，租户贯穿业务记录） -->
+    <changeSet id="support-003-sys-change-log" author="lianghang">
+        <createTable tableName="sys_change_log" remarks="数据变更痕迹">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_sys_change_log"/>
+            </column>
+            <column name="business_name" type="VARCHAR(64)" remarks="业务对象名（@DataChange value）"/>
+            <column name="table_name" type="VARCHAR(64)" remarks="数据库表名"/>
+            <column name="record_id" type="VARCHAR(64)" remarks="记录主键（兼容雪花Long）"/>
+            <column name="operate_type" type="VARCHAR(16)" remarks="INSERT/UPDATE/DELETE"/>
+            <column name="changes" type="CLOB" remarks="字段级变更明细 JSON（field/oldValue/newValue）"/>
+            <column name="operator" type="VARCHAR(64)" remarks="操作人 accountId"/>
+            <column name="trace_id" type="VARCHAR(64)" remarks="链路追踪ID，与访问/操作日志互查"/>
+            <column name="occurred_at" type="DATETIME" remarks="变更发生时间"/>
+            <column name="create_time" type="DATETIME"><constraints nullable="false"/></column>
+            <column name="update_time" type="DATETIME"/>
+            <column name="create_by" type="VARCHAR(64)"/>
+            <column name="update_by" type="VARCHAR(64)"/>
+        </createTable>
+        <createIndex tableName="sys_change_log" indexName="idx_sys_change_record">
+            <column name="table_name"/>
+            <column name="record_id"/>
+            <column name="occurred_at"/>
+        </createIndex>
+        <createIndex tableName="sys_change_log" indexName="idx_sys_change_operator">
+            <column name="operator"/>
+            <column name="occurred_at"/>
+        </createIndex>
+        <createIndex tableName="sys_change_log" indexName="idx_sys_change_trace">
+            <column name="trace_id"/>
+        </createIndex>
+    </changeSet>
+
 </databaseChangeLog>

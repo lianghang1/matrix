@@ -54,4 +54,6 @@ public final class SupportConstants {
     public static final String PERM_NOTICE = "platform:notice:list";
     /** 通知公告维护（写：发布/撤回/置顶/删除） */
     public static final String PERM_NOTICE_SAVE = "platform:notice:save";
+    /** 数据变更痕迹（读：痕迹列表/详情） */
+    public static final String PERM_CHANGE_LOG = "platform:change-log:list";
 }
