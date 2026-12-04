@@ -420,6 +420,34 @@ class SupportEndToEndTest {
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk()).andReturn();
         assertEquals(log.getId().longValue(), ok(detail).path("id").asLong());
+
+        // 再改一次，验证 /history 的时间线顺序（INSERT 在前、UPDATE 在后）与快照叠加输入
+        config.setConfigValue("v2");
+        configRepository.save(config);
+        for (int i = 0; i < 60; i++) {
+            if (changeLogRepository.count() >= 2) {
+                break;
+            }
+            Thread.sleep(50);
+        }
+        MvcResult history = mockMvc.perform(get("/api/change-log/history")
+                        .param("tableName", "sys_config")
+                        .param("recordId", String.valueOf(config.getId()))
+                        .header("Authorization", "Bearer " + adminToken))
+                .andExpect(status().isOk()).andReturn();
+        JsonNode historyArr = ok(history);
+        assertTrue(historyArr.isArray());
+        assertEquals(2, historyArr.size(), "同一记录应有 INSERT + UPDATE 两条痕迹");
+        assertEquals("INSERT", historyArr.get(0).path("operateType").asText());
+        assertEquals("UPDATE", historyArr.get(1).path("operateType").asText());
+        boolean hasValueDiff = false;
+        for (JsonNode node : historyArr.get(1).path("changes")) {
+            if ("configValue".equals(node.path("field").asText())) {
+                hasValueDiff = true;
+                assertEquals("v2", node.path("newValue").asText());
+            }
+        }
+        assertTrue(hasValueDiff, "UPDATE 痕迹应含 configValue 新值，供快照叠加");
         changeLogRepository.deleteAll();
     }
 }

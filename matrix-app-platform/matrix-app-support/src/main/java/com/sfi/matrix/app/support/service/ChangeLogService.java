@@ -7,6 +7,9 @@ import com.sfi.matrix.app.support.entity.SysChangeLog;
 import com.sfi.matrix.app.support.repository.SysChangeLogRepository;
 import com.sfi.matrix.boot.core.result.PageResult;
 import com.sfi.matrix.boot.core.util.JsonUtils;
+import com.sfi.matrix.boot.data.query.QueryUtilsX;
+import com.sfi.matrix.boot.data.query.filter.QueryFilterX;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
@@ -34,6 +37,13 @@ public class ChangeLogService {
             return null;
         }
         return repository.findById(id).map(this::toVO).orElse(null);
+    }
+
+    /** 某条记录的全量痕迹，按发生时间+自增 id 升序（快照回溯用，id 兜同毫秒排序）。 */
+    public List<ChangeLogVO> history(List<QueryFilterX> filters) {
+        Sort sort = Sort.by(Sort.Order.asc("occurredAt"), Sort.Order.asc("id"));
+        return QueryUtilsX.doListQuery(filters, sort, SysChangeLog.class)
+                .stream().map(this::toVO).collect(Collectors.toList());
     }
 
     /** 实体分页 → VO 分页（保留分页元数据，逐条转换明细）。 */
