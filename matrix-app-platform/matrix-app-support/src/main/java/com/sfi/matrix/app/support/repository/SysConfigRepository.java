@@ -2,6 +2,7 @@ package com.sfi.matrix.app.support.repository;
 
 import com.sfi.matrix.app.support.entity.SysConfig;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.Optional;
  * @author lianghang
  */
 @Repository
-public interface SysConfigRepository extends JpaRepository<SysConfig, Long> {
+public interface SysConfigRepository extends JpaRepository<SysConfig, Long>, JpaSpecificationExecutor<SysConfig> {
 
     Optional<SysConfig> findByConfigKeyAndDeletedFalse(String configKey);
 

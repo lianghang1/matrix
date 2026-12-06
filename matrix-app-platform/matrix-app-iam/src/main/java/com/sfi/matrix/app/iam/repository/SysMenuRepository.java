@@ -2,6 +2,7 @@ package com.sfi.matrix.app.iam.repository;
 
 import com.sfi.matrix.app.iam.entity.SysMenu;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.Optional;
  * @author lianghang
  */
 @Repository
-public interface SysMenuRepository extends JpaRepository<SysMenu, Long> {
+public interface SysMenuRepository extends JpaRepository<SysMenu, Long>, JpaSpecificationExecutor<SysMenu> {
 
     List<SysMenu> findByDeletedFalseOrderBySortNoAsc();
 

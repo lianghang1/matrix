@@ -2,6 +2,7 @@ package com.sfi.matrix.app.support.repository;
 
 import com.sfi.matrix.app.support.entity.SysUserMessage;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -16,7 +17,7 @@ import java.util.List;
  * @author lianghang
  */
 @Repository
-public interface SysUserMessageRepository extends JpaRepository<SysUserMessage, Long> {
+public interface SysUserMessageRepository extends JpaRepository<SysUserMessage, Long>, JpaSpecificationExecutor<SysUserMessage> {
 
     List<SysUserMessage> findByAccountIdAndDeletedFalseOrderByIdDesc(String accountId);
 

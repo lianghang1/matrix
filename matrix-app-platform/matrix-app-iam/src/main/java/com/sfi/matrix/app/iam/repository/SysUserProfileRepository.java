@@ -2,6 +2,7 @@ package com.sfi.matrix.app.iam.repository;
 
 import com.sfi.matrix.app.iam.entity.SysUserProfile;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -12,7 +13,7 @@ import java.util.Optional;
  * @author lianghang
  */
 @Repository
-public interface SysUserProfileRepository extends JpaRepository<SysUserProfile, Long> {
+public interface SysUserProfileRepository extends JpaRepository<SysUserProfile, Long>, JpaSpecificationExecutor<SysUserProfile> {
 
     Optional<SysUserProfile> findByUserIdAndDeletedFalse(Long userId);
 }

@@ -4,6 +4,7 @@ import com.sfi.matrix.app.support.controller.file.FileController;
 import com.sfi.matrix.app.support.dto.FileDTO;
 import com.sfi.matrix.app.support.dto.MultipartInitResult;
 import com.sfi.matrix.app.support.service.file.FileService;
+import com.sfi.matrix.boot.data.search.query.SearchExecutor;
 import com.sfi.matrix.boot.web.exception.GlobalExceptionHandler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,7 +36,7 @@ class FileControllerTest {
     @BeforeEach
     void setUp() {
         service = mock(FileService.class);
-        mvc = MockMvcBuilders.standaloneSetup(new FileController(service))
+        mvc = MockMvcBuilders.standaloneSetup(new FileController(service, mock(SearchExecutor.class)))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
     }

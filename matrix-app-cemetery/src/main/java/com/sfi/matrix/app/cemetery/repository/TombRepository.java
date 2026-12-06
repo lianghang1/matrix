@@ -2,6 +2,7 @@ package com.sfi.matrix.app.cemetery.repository;
 
 import com.sfi.matrix.app.cemetery.entity.Tomb;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.Optional;
  * @author lianghang
  */
 @Repository
-public interface TombRepository extends JpaRepository<Tomb, Long> {
+public interface TombRepository extends JpaRepository<Tomb, Long>, JpaSpecificationExecutor<Tomb> {
 
     /** 编号校验（租户由 @Filter 隔离，唯一键为 tenant_id+code+deleted） */
     Optional<Tomb> findByCodeAndDeletedFalse(String code);

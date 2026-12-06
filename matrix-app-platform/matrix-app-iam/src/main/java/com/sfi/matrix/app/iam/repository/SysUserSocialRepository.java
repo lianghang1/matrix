@@ -2,6 +2,7 @@ package com.sfi.matrix.app.iam.repository;
 
 import com.sfi.matrix.app.iam.entity.SysUserSocial;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.Optional;
  * @author lianghang
  */
 @Repository
-public interface SysUserSocialRepository extends JpaRepository<SysUserSocial, Long> {
+public interface SysUserSocialRepository extends JpaRepository<SysUserSocial, Long>, JpaSpecificationExecutor<SysUserSocial> {
 
     List<SysUserSocial> findByUserIdAndDeletedFalse(Long userId);
 

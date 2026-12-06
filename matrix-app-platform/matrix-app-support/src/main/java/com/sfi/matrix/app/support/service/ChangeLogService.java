@@ -1,5 +1,6 @@
 package com.sfi.matrix.app.support.service;
 
+import cn.zhxu.bs.util.MapBuilder;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.sfi.matrix.app.support.dto.ChangeLogVO;
 import com.sfi.matrix.app.support.dto.FieldChangeVO;
@@ -7,9 +8,7 @@ import com.sfi.matrix.app.support.entity.SysChangeLog;
 import com.sfi.matrix.app.support.repository.SysChangeLogRepository;
 import com.sfi.matrix.boot.core.result.PageResult;
 import com.sfi.matrix.boot.core.util.JsonUtils;
-import com.sfi.matrix.boot.data.query.QueryUtilsX;
-import com.sfi.matrix.boot.data.query.filter.QueryFilterX;
-import org.springframework.data.domain.Sort;
+import com.sfi.matrix.boot.data.search.query.SearchExecutor;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
@@ -18,7 +17,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * 数据变更痕迹查询：分页走 QueryUtilsX 通路，实体 → VO 时反序列化字段级明细。
+ * 数据变更痕迹查询：分页与列表走 BS 通路，实体 → VO 时反序列化字段级明细。
  *
  * @author lianghang
  */
@@ -26,9 +25,11 @@ import java.util.stream.Collectors;
 public class ChangeLogService {
 
     private final SysChangeLogRepository repository;
+    private final SearchExecutor searchExecutor;
 
-    public ChangeLogService(SysChangeLogRepository repository) {
+    public ChangeLogService(SysChangeLogRepository repository, SearchExecutor searchExecutor) {
         this.repository = repository;
+        this.searchExecutor = searchExecutor;
     }
 
     /** 单条详情：查不到返回 null（Controller 侧转 404 语义）。 */
@@ -40,16 +41,16 @@ public class ChangeLogService {
     }
 
     /** 某条记录的全量痕迹，按发生时间+自增 id 升序（快照回溯用，id 兜同毫秒排序）。 */
-    public List<ChangeLogVO> history(List<QueryFilterX> filters) {
-        Sort sort = Sort.by(Sort.Order.asc("occurredAt"), Sort.Order.asc("id"));
-        return QueryUtilsX.doListQuery(filters, sort, SysChangeLog.class)
+    public List<ChangeLogVO> history(MapBuilder params) {
+        params.orderBy("occurredAt", "asc").orderBy("id", "asc");
+        return searchExecutor.listAll(SysChangeLog.class, params)
                 .stream().map(this::toVO).collect(Collectors.toList());
     }
 
     /** 实体分页 → VO 分页（保留分页元数据，逐条转换明细）。 */
     public PageResult<ChangeLogVO> toVoPage(PageResult<SysChangeLog> page) {
         List<ChangeLogVO> vos = page.getList().stream().map(this::toVO).collect(Collectors.toList());
-        return PageResult.of(vos, page.getTotal(), page.getPageNum(), page.getPageSize());
+        return PageResult.of(vos, page.getTotal(), page.getPageNo(), page.getPageSize());
     }
 
     private ChangeLogVO toVO(SysChangeLog entity) {

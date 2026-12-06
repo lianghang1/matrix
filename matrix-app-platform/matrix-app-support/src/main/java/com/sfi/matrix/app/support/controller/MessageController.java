@@ -1,5 +1,7 @@
 package com.sfi.matrix.app.support.controller;
 
+import cn.zhxu.bs.util.MapBuilder;
+import cn.zhxu.bs.util.MapUtils;
 import com.sfi.matrix.app.support.constant.SupportConstants;
 import com.sfi.matrix.app.support.dto.ConfigVO;
 import com.sfi.matrix.app.support.dto.MessageSendRequest;
@@ -14,8 +16,7 @@ import com.sfi.matrix.app.support.service.MessageTemplateService;
 import com.sfi.matrix.boot.core.identity.LoginContext;
 import com.sfi.matrix.boot.core.result.PageResult;
 import com.sfi.matrix.boot.core.result.R;
-import com.sfi.matrix.boot.core.util.PageParams;
-import com.sfi.matrix.boot.data.query.QueryUtilsX;
+import com.sfi.matrix.boot.data.search.query.SearchExecutor;
 import com.sfi.matrix.boot.web.security.permission.RequirePerm;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,9 +33,6 @@ import java.util.List;
 /**
  * 消息中心管理接口：模板管理、消息记录、消息配置、发送驱动。
  *
- * <p>查询走 QueryUtilsX 通路②（JPA 实体），分页统一 1 基；写操作 POST + JSON DTO。
- * 站内信列表见 {@link UserMessageController}（当前用户视角，独立权限）。</p>
- *
  * @author lianghang
  */
 @RequirePerm(SupportConstants.PERM_MESSAGE)
@@ -48,21 +46,24 @@ public class MessageController {
     private final MessageService messageService;
     private final ConfigService configService;
     private final SysConfigRepository configRepository;
+    private final SearchExecutor searchExecutor;
 
     public MessageController(MessageTemplateService templateService, MessageService messageService,
-                             ConfigService configService, SysConfigRepository configRepository) {
+                             ConfigService configService, SysConfigRepository configRepository,
+                             SearchExecutor searchExecutor) {
         this.templateService = templateService;
         this.messageService = messageService;
         this.configService = configService;
         this.configRepository = configRepository;
+        this.searchExecutor = searchExecutor;
     }
 
     // ==================== 模板管理 ====================
 
     @GetMapping("/template/list")
     public R<PageResult<SysMessageTemplate>> templateList(HttpServletRequest request) {
-        return R.ok(QueryUtilsX.queryPage(QueryUtilsX.parse(request.getParameterMap()),
-                PageParams.of(request), SysMessageTemplate.class));
+        MapBuilder params = MapUtils.flatBuilder(request.getParameterMap());
+        return R.ok(searchExecutor.page(SysMessageTemplate.class, params));
     }
 
     @GetMapping("/template/get")
@@ -108,8 +109,8 @@ public class MessageController {
 
     @GetMapping("/list")
     public R<PageResult<SysMessage>> list(HttpServletRequest request) {
-        return R.ok(QueryUtilsX.queryPage(QueryUtilsX.parse(request.getParameterMap()),
-                PageParams.of(request), SysMessage.class));
+        MapBuilder params = MapUtils.flatBuilder(request.getParameterMap());
+        return R.ok(searchExecutor.page(SysMessage.class, params));
     }
 
     /** 手动发送消息（入队，由 job 驱动发送）。 */

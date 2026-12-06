@@ -10,6 +10,7 @@ import com.sfi.matrix.boot.core.request.IdRequest;
 import com.sfi.matrix.boot.core.result.R;
 import com.sfi.matrix.boot.web.security.policy.PasswordPolicyValidator;
 import com.sfi.matrix.boot.web.crud.BaseCrudController;
+import com.sfi.matrix.boot.data.search.query.SearchExecutor;
 import com.sfi.matrix.boot.web.security.permission.CrudPerm;
 import com.sfi.matrix.boot.web.security.permission.RequirePerm;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -38,8 +39,9 @@ public class TenantController extends BaseCrudController<SysTenant, TenantReques
 
     public TenantController(TenantService service, IamService iamService,
                             PasswordEncoder passwordEncoder,
-                            PasswordPolicyValidator passwordPolicyValidator) {
-        super(service, SysTenant.class);
+                            PasswordPolicyValidator passwordPolicyValidator,
+                          SearchExecutor searchExecutor) {
+        super(service, SysTenant.class, searchExecutor);
         this.iamService = iamService;
         this.passwordEncoder = passwordEncoder;
         this.passwordPolicyValidator = passwordPolicyValidator;
@@ -92,5 +94,5 @@ public class TenantController extends BaseCrudController<SysTenant, TenantReques
         return super.delete(req);
     }
 
-    // list/get 白拿基类：list 走 TenantService.page（QueryUtilsX.queryPage），get 查不到返回 null。
+    // list/get 白拿基类：list 走 TenantService.page(MapBuilder)，get 查不到返回 null。
 }

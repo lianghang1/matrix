@@ -2,6 +2,7 @@ package com.sfi.matrix.app.iam.repository;
 
 import com.sfi.matrix.app.iam.entity.SysTenantPackage;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -12,7 +13,7 @@ import java.util.Optional;
  * @author lianghang
  */
 @Repository
-public interface SysTenantPackageRepository extends JpaRepository<SysTenantPackage, Long> {
+public interface SysTenantPackageRepository extends JpaRepository<SysTenantPackage, Long>, JpaSpecificationExecutor<SysTenantPackage> {
 
     Optional<SysTenantPackage> findByPackageCodeAndDeletedFalse(String packageCode);
 }

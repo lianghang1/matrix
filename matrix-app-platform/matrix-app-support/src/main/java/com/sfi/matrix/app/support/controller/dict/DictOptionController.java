@@ -13,6 +13,7 @@ import com.sfi.matrix.boot.core.request.IdRequest;
 import com.sfi.matrix.boot.core.result.R;
 import com.sfi.matrix.boot.core.identity.LoginContext;
 import com.sfi.matrix.boot.web.crud.BaseCrudController;
+import com.sfi.matrix.boot.data.search.query.SearchExecutor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -37,8 +38,8 @@ public class DictOptionController extends BaseCrudController<SysDictOption, Dict
 
     private final DictOptionQueryService queryService;
 
-    public DictOptionController(DictOptionService service, DictOptionQueryService queryService) {
-        super(service, SysDictOption.class);
+    public DictOptionController(DictOptionService service, DictOptionQueryService queryService, SearchExecutor searchExecutor) {
+        super(service, SysDictOption.class, searchExecutor);
         this.queryService = queryService;
     }
 

@@ -14,28 +14,22 @@ import com.sfi.matrix.app.iam.plan.UserListPlan;
 import com.sfi.matrix.app.iam.service.IamService;
 import com.sfi.matrix.app.iam.service.UserService;
 import com.sfi.matrix.boot.core.request.IdRequest;
-import com.sfi.matrix.boot.core.result.PageResult;
 import com.sfi.matrix.boot.core.result.R;
-import com.sfi.matrix.boot.core.util.PageParams;
-import com.sfi.matrix.boot.data.query.QueryUtilsX;
-import com.sfi.matrix.boot.data.query.filter.OperatorX;
-import com.sfi.matrix.boot.data.query.filter.QueryFilterX;
-import com.sfi.matrix.boot.data.query.plan.annotation.QueryPlanX;
+import com.sfi.matrix.boot.web.crud.SearchPlan;
 import com.sfi.matrix.boot.core.identity.LoginContext;
 import com.sfi.matrix.boot.web.security.policy.PasswordPolicyValidator;
 import com.sfi.matrix.boot.web.crud.BaseCrudController;
+import com.sfi.matrix.boot.data.search.query.SearchExecutor;
 import com.sfi.matrix.boot.web.security.permission.CrudPerm;
 import com.sfi.matrix.boot.web.security.permission.RequirePerm;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import java.util.List;
 import java.util.Set;
@@ -49,7 +43,7 @@ import java.util.Set;
 @CrudPerm(list = IamConstants.PERM_USER, get = IamConstants.PERM_USER, save = IamConstants.PERM_USER, delete = IamConstants.PERM_USER)
 @RestController
 @RequestMapping("/api/iam/user")
-@QueryPlanX({UserListPlan.class})
+@SearchPlan({UserListPlan.class})
 public class UserController extends BaseCrudController<SysUser, UserRequest, UserService> {
 
     private final IamService iamService;
@@ -58,8 +52,9 @@ public class UserController extends BaseCrudController<SysUser, UserRequest, Use
 
     public UserController(UserService service, IamService iamService,
                           PasswordEncoder passwordEncoder,
-                          PasswordPolicyValidator passwordPolicyValidator) {
-        super(service, SysUser.class);
+                          PasswordPolicyValidator passwordPolicyValidator,
+                          SearchExecutor searchExecutor) {
+        super(service, SysUser.class, searchExecutor);
         this.iamService = iamService;
         this.passwordEncoder = passwordEncoder;
         this.passwordPolicyValidator = passwordPolicyValidator;
@@ -92,26 +87,6 @@ public class UserController extends BaseCrudController<SysUser, UserRequest, Use
         if (current != null && tenantId != null && !current.equals(tenantId)) {
             throw new IllegalArgumentException("无权操作其他租户的数据");
         }
-    }
-
-    /**
-     * 用户列表 plan 端点：覆盖基类。
-     *
-     * <p>平台超管：不注入 tenantId，可查看全部租户用户（列表带租户列，可按租户筛选）；
-     * 租户管理员/普通用户：强制注入当前登录租户作为固定条件，前端无法篡改。</p>
-     */
-    @Override
-    @SuppressWarnings("unchecked")
-    public R<PageResult<?>> listByPlan(@PathVariable String plan, HttpServletRequest request) {
-        List<QueryFilterX> filters = QueryUtilsX.parse(request.getParameterMap());
-        if (!isPlatformAdmin()) {
-            String tenantId = LoginContext.currentTenantIdOrNull();
-            if (tenantId != null) {
-                filters.add(new QueryFilterX("tenantId", OperatorX.EQ, tenantId));
-            }
-        }
-        Class<?> target = QueryUtilsX.resolvePlan(org.springframework.util.ClassUtils.getUserClass(getClass()), plan);
-        return R.ok((PageResult<?>) QueryUtilsX.queryPage(filters, PageParams.of(request), target));
     }
 
     @Override

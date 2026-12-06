@@ -2,6 +2,7 @@ package com.sfi.matrix.app.support.repository.file;
 
 import com.sfi.matrix.app.support.entity.SysFile;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.Optional;
  * @author lianghang
  */
 @Repository
-public interface SysFileRepository extends JpaRepository<SysFile, Long> {
+public interface SysFileRepository extends JpaRepository<SysFile, Long>, JpaSpecificationExecutor<SysFile> {
 
     /** 按业务对象反查未删除文件 */
     List<SysFile> findByObjectTypeAndObjectIdAndDeletedFalseOrderByIdAsc(String objectType, String objectId);

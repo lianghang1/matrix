@@ -163,7 +163,7 @@ public class JobManageService {
 
     /** 近期执行日志（1 基分页）。 */
     public PageResult<SysJobRunLog> runLog(String jobKey, PageParam pageParam) {
-        int page = Math.max(1, pageParam.getPageNum());
+        int page = pageParam.getPageNo() == null ? 1 : Math.max(1, pageParam.getPageNo());
         int size = pageParam.getPageSize() == null ? 10 : pageParam.getPageSize();
         Page<SysJobRunLog> p = (size <= 0)
                 ? new PageImpl<>(Collections.emptyList())

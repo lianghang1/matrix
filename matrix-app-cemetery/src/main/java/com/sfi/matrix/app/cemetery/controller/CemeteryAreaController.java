@@ -11,6 +11,7 @@ import com.sfi.matrix.boot.core.annotation.OperateLog;
 import com.sfi.matrix.boot.core.request.IdRequest;
 import com.sfi.matrix.boot.core.result.R;
 import com.sfi.matrix.boot.web.crud.BaseCrudController;
+import com.sfi.matrix.boot.data.search.query.SearchExecutor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -33,8 +34,8 @@ import java.util.List;
 public class CemeteryAreaController
         extends BaseCrudController<CemeteryArea, AreaSaveDto, CemeteryAreaService> {
 
-    public CemeteryAreaController(CemeteryAreaService service) {
-        super(service, CemeteryArea.class);
+    public CemeteryAreaController(CemeteryAreaService service, SearchExecutor searchExecutor) {
+        super(service, CemeteryArea.class, searchExecutor);
     }
 
     @Override

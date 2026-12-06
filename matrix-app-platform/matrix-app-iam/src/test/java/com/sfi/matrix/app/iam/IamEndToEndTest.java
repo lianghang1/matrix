@@ -324,8 +324,8 @@ class IamEndToEndTest {
 
         // plan 列表：lisi 应带部门名和角色名（验证关联列查询）
         MvcResult planLisi = mockMvc.perform(get("/api/iam/user/list/UserListPlan")
-                        .param("CN_username", "lisi")
-                        .param("page", "1").param("size", "10")
+                        .param("username_ct", "lisi")
+                        .param("pageNo", "1").param("pageSize", "10")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk()).andReturn();
         JsonNode lisiPage = ok(planLisi);
@@ -338,55 +338,55 @@ class IamEndToEndTest {
     @Test
     @Order(4)
     void queryBeanListWorks() throws Exception {
-        // QueryBean 通路②：用户列表分页（EQ status=1）
+        // BS 通路：用户列表分页（EQ status=1）
         // 不带条件：验证分页通路
         MvcResult result = mockMvc.perform(get("/api/iam/user/list")
-                        .param("page", "1").param("size", "10")
+                        .param("pageNo", "1").param("pageSize", "10")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk()).andReturn();
         JsonNode page = ok(result);
         assertTrue(page.has("list"), "应返回统一分页 list（PageResult）");
         assertTrue(page.path("total").asLong() >= 2,
                 "至少有平台管理员和 zhangsan，实际响应=" + page.toString());
-        assertEquals(1, page.path("pageNum").asLong(), "页码应统一为 1 基");
+        assertEquals(1, page.path("pageNo").asLong(), "页码应统一为 1 基");
 
         // 带字符串条件：验证 QueryBean 前缀协议（CN_ 模糊匹配）
         MvcResult filtered = mockMvc.perform(get("/api/iam/user/list")
-                        .param("CN_username", "zhang")
-                        .param("page", "1").param("size", "10")
+                        .param("username_ct", "zhang")
+                        .param("pageNo", "1").param("pageSize", "10")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk()).andReturn();
         JsonNode filteredPage = ok(filtered);
         assertEquals(1, filteredPage.path("total").asLong(),
-                "CN_username=zhang 应只匹配 zhangsan，实际=" + filteredPage.toString());
+                "username_ct=zhang 应只匹配 zhangsan，实际=" + filteredPage.toString());
 
-        // QueryPlan 通路③：/list/UserListPlan 关联 sys_user_profile 查出昵称
+        // plan 检索：/list/UserListPlan 关联 sys_user_profile 查出昵称
         MvcResult planResult = mockMvc.perform(get("/api/iam/user/list/UserListPlan")
-                        .param("CN_username", "zhang")
-                        .param("page", "1").param("size", "10")
+                        .param("username_ct", "zhang")
+                        .param("pageNo", "1").param("pageSize", "10")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk()).andReturn();
         JsonNode planPage = ok(planResult);
         assertEquals(1, planPage.path("total").asLong(),
-                "plan 查询 CN_username=zhang 应只匹配 zhangsan，实际=" + planPage.toString());
+                "plan 查询 username_ct=zhang 应只匹配 zhangsan，实际=" + planPage.toString());
         JsonNode planRow = planPage.path("list").get(0);
         assertEquals("张三", planRow.path("nickname").asText(),
                 "plan 应关联资料表查出昵称，实际=" + planPage.toString());
 
         // plan 昵称模糊搜索：字段已在计划类声明，严格字段校验应放行
         MvcResult nickFiltered = mockMvc.perform(get("/api/iam/user/list/UserListPlan")
-                        .param("CN_nickname", "张")
-                        .param("page", "1").param("size", "10")
+                        .param("nickname_ct", "张")
+                        .param("pageNo", "1").param("pageSize", "10")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk()).andReturn();
         JsonNode nickPage = ok(nickFiltered);
         assertTrue(nickPage.path("total").asLong() >= 1,
-                "CN_nickname=张 应命中 zhangsan，实际=" + nickPage.toString());
+                "nickname_ct=张 应命中 zhangsan，实际=" + nickPage.toString());
 
         // ===== 角色 RoleListPlan：关键表 join + 聚合列 =====
         MvcResult rolePlan = mockMvc.perform(get("/api/iam/role/list/RoleListPlan")
-                        .param("CN_roleCode", "PLAT_TEST_ROLE")
-                        .param("page", "1").param("size", "10")
+                        .param("roleCode_ct", "PLAT_TEST_ROLE")
+                        .param("pageNo", "1").param("pageSize", "10")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk()).andReturn();
         JsonNode rolePlanPage = ok(rolePlan);
@@ -404,13 +404,13 @@ class IamEndToEndTest {
 
         // 角色 plan 按状态过滤（EQ_status）
         MvcResult roleStatusFiltered = mockMvc.perform(get("/api/iam/role/list/RoleListPlan")
-                        .param("EQ_status", "1")
-                        .param("page", "1").param("size", "50")
+                        .param("status", "1")
+                        .param("pageNo", "1").param("pageSize", "50")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk()).andReturn();
         JsonNode roleStatusPage = ok(roleStatusFiltered);
         assertTrue(roleStatusPage.path("total").asLong() >= 1,
-                "EQ_status=1 应命中启用角色，实际=" + roleStatusPage.toString());
+                "status=1 应命中启用角色，实际=" + roleStatusPage.toString());
 
         // change-status：停用再启用 PLAT_TEST_ROLE
         String rolePlanId = roleRow.path("id").asText();
@@ -420,8 +420,8 @@ class IamEndToEndTest {
                     put("status", 0);
                 }}, adminToken));
         MvcResult roleDisabled = mockMvc.perform(get("/api/iam/role/list/RoleListPlan")
-                        .param("EQ_id", rolePlanId)
-                        .param("page", "1").param("size", "10")
+                        .param("id", rolePlanId)
+                        .param("pageNo", "1").param("pageSize", "10")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk()).andReturn();
         assertEquals(0, ok(roleDisabled).path("list").get(0).path("status").asInt(),
@@ -464,7 +464,7 @@ class IamEndToEndTest {
         // 操作日志已由 @OperateLog 落库
         assertTrue(operateLogRepository.count() >= 1, "操作日志应落库");
         MvcResult result = mockMvc.perform(get("/api/audit/operate-logs")
-                        .param("page", "1").param("size", "10")
+                        .param("pageNo", "1").param("pageSize", "10")
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isOk()).andReturn();
         JsonNode page = ok(result);

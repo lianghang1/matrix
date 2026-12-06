@@ -11,6 +11,7 @@ import com.sfi.matrix.boot.core.result.R;
 import com.sfi.matrix.boot.core.identity.LoginContext;
 import com.sfi.matrix.boot.core.identity.LoginUser;
 import com.sfi.matrix.boot.web.crud.BaseCrudController;
+import com.sfi.matrix.boot.data.search.query.SearchExecutor;
 import com.sfi.matrix.boot.web.security.permission.CrudPerm;
 import com.sfi.matrix.boot.web.security.permission.RequirePerm;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -36,8 +37,8 @@ public class MenuController extends BaseCrudController<SysMenu, MenuRequest, Men
 
     private final IamService iamService;
 
-    public MenuController(MenuService service, IamService iamService) {
-        super(service, SysMenu.class);
+    public MenuController(MenuService service, IamService iamService, SearchExecutor searchExecutor) {
+        super(service, SysMenu.class, searchExecutor);
         this.iamService = iamService;
     }
 

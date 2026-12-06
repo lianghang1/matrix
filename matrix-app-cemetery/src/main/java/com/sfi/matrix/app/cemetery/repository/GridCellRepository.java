@@ -2,6 +2,7 @@ package com.sfi.matrix.app.cemetery.repository;
 
 import com.sfi.matrix.app.cemetery.entity.GridCell;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.Optional;
  * @author lianghang
  */
 @Repository
-public interface GridCellRepository extends JpaRepository<GridCell, Long> {
+public interface GridCellRepository extends JpaRepository<GridCell, Long>, JpaSpecificationExecutor<GridCell> {
 
     List<GridCell> findByAreaIdAndDeletedFalse(Long areaId);
 

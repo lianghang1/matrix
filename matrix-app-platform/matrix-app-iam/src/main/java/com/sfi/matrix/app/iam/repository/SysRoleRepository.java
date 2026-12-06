@@ -2,6 +2,7 @@ package com.sfi.matrix.app.iam.repository;
 
 import com.sfi.matrix.app.iam.entity.SysRole;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.Optional;
  * @author lianghang
  */
 @Repository
-public interface SysRoleRepository extends JpaRepository<SysRole, Long> {
+public interface SysRoleRepository extends JpaRepository<SysRole, Long>, JpaSpecificationExecutor<SysRole> {
 
     Optional<SysRole> findByRoleCodeAndDeletedFalse(String roleCode);
 

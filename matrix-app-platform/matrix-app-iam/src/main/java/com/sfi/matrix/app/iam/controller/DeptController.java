@@ -9,6 +9,7 @@ import com.sfi.matrix.boot.core.request.IdRequest;
 import com.sfi.matrix.boot.core.result.R;
 import com.sfi.matrix.boot.core.identity.LoginContext;
 import com.sfi.matrix.boot.web.crud.BaseCrudController;
+import com.sfi.matrix.boot.data.search.query.SearchExecutor;
 import com.sfi.matrix.boot.web.security.permission.CrudPerm;
 import com.sfi.matrix.boot.web.security.permission.RequirePerm;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,8 +34,8 @@ import java.util.Map;
 @RequestMapping("/api/iam/dept")
 public class DeptController extends BaseCrudController<SysDept, DeptRequest, DeptService> {
 
-    public DeptController(DeptService service) {
-        super(service, SysDept.class);
+    public DeptController(DeptService service, SearchExecutor searchExecutor) {
+        super(service, SysDept.class, searchExecutor);
     }
 
     /** 平台超管：可跨租户；否则强制本租户。 */

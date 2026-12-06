@@ -2,39 +2,45 @@
 
 本文件记录团队确认的硬性约定，所有新增 / 修改代码必须遵守。框架能力统一放 `matrix-boot`，业务项目 `matrix` 只做业务装配与实现。
 
-## 1. 查询：三条通路，全链路统一，禁止混用（强制）
+## 1. 查询：一个协议、两个底层（强制）
 
-涉及**列表查询、分页、多表关联检索**的接口，一律走 `matrix-boot-data` 的动态检索能力。它提供三条**互相独立、不可交叉**的查询通路。每条通路从「检索模型 → 参数协议 → 执行入口」必须**全程自洽**，禁止一半用 A、一半用 B。
+所有列表 / 分页 / 多表检索统一用 **`MapBuilder` 协议**（bean-searcher 官方 `MapUtils` 构建），底层按检索模型分两条通路。**参数写法只有一套**，业务只学一次。
 
-| 通路 | 检索模型（注解） | 参数协议 | 执行入口 | 结果类 |
+| 通路 | 检索模型 | 执行入口 | 底层 | 适用 |
 |---|---|---|---|---|
-| ① 原生 bean-searcher | `@SearchBean(tables="...")` + `@DbField("...")` | 原生 `字段_op=值`（如 `username-cn=张`） | 注入原生 `BeanSearcher`，`beanSearcher.search(Bean.class, request.getParameterMap())` | 检索 Bean 本身 |
-| ② QueryX 基础 | **JPA 实体**（`@Table` / `@Column`），不写检索注解 | X 前缀 `OP_字段=值`（`EQ_status=1`），OR 用 `\|\|`，多值用逗号 | `QueryUtilsX.parse(request.getParameterMap())` → `doQuery/doListQuery/doCount(filters, pageable, 实体.class)` | **JPA 实体** |
-| ③ QueryPlan | 计划类 `@TableX` + `@JoinTableX` + `@ColumnX`（+ `@FixedFilter` 固定条件） | 同通路②，另加 `plan=计划类名` 选计划 | `@QueryPlanX` 白名单 + `QueryUtilsX.resolvePlan(...)` → `doQuery(..., planClass)` | 计划类本身 |
+| JPA 实体 | JPA 实体（`@Entity` + `@Table` / `@Column`） | `BaseService.page/list/listAll/first/count(MapBuilder)` | JPA `Specification` | 单表实体动态条件 |
+| 检索 VO / plan | `@SearchBean(tables="...")` + `@DbField("...")` | `SearchExecutor.page/list/listAll/first/count/sum(Class, MapBuilder)` | Bean Searcher | 多表 join / 标量子查询聚合 |
 
-### 1.1 硬性禁止
+- 两条通路**同一协议**：条件、分页（`pageNo`/`pageSize`）、排序（`sort`/`order`）参数写法完全一致，仅执行入口不同。
+- **手写 SQL 逃生通道**：`SearchExecutor.sqlList/sqlPage/sqlCount/sqlFirst`，仅用于 BS 模型表达不了的复杂报表 / 行锁，必须 `?`→命名参数绑定（`:name`）、禁止字符串拼接；租户 / 逻辑删除条件自己写进 SQL；排序用 `Sort` 对象、分页用 `PageParam` 注入，SQL 里不写 ORDER BY / 分页片段。
 
-- **禁止混用**：通路①不得调 `QueryUtilsX` / `QueryFilterX`；通路②③不得用 `@SearchBean` / 原生 `op` 协议；三种注解（`@SearchBean` / `@Column` / `@TableX`）不得出现在同一个类上。
-- 禁止 JPA `findAll()` / `JpaRepository` 派生查询直接返回列表；禁止 service 手写拼 SQL 检索；禁止 controller 一长串 `@RequestParam` 堆查询条件。
-- 通路②的结果类**必须是 JPA 实体**：`MatrixMetaResolver` 对非 `@TableX` 类走 `synthesizeEntity()`，按 `@Table` / `@Column` 合成元数据，普通 POJO 不适用。
-- 原生 SQL 仅兜底：用 `QueryUtilsX.doNativeQuery(...)`，必须 `?` 占位传参，禁止字符串拼接。
+### 1.1 协议（MapBuilder）
 
-### 1.2 参数来源（统一）
+controller 从 `HttpServletRequest` 取参，用 `MapUtils.flatBuilder(request.getParameterMap())` 转成协议对象，禁止逐个 `@RequestParam` 堆条件，禁止自造参数对象。
 
-controller 的查询参数**直接从 `HttpServletRequest` 提取 map**，不逐个绑定：
+- 分隔符 **`_`**，运算符后缀：等于可省略，`ct`（包含）/ `eq` / `ne` / `gt` / `ge` / `lt` / `le` / `il`（in）/ `bt`（between）/ `nn`（非空）等，如 `username_ct=zhang`。
+- 分页 `pageNo` / `pageSize`（1 基，缺省 1/10），排序 `sort=字段` + `order=asc|desc`。
+- 未知字段静默忽略（前端杂项参数 `_t` / `callback` 不报错），非法运算符 / 值 fail-closed。
+- 需要人为追加固定条件时用 `MapBuilder.put(field, value)` / `or(...)` / `page(...)`，不要拼裸 Map。
 
-- 通路② `QueryUtilsX.parse(request.getParameterMap())` 已兼容 value 为 `String[]`（单值取首个，多值靠 `||` / 逗号表达），无需再拍平。
-- 通路①原生协议由 bean-searcher 自身处理 `getParameterMap()`。
-- 不要自造 request→map 拍平工具：bean-searcher 的 `ARRAY_KEYS` 是其内部随机常量，只有它自己的 `ArrayValueParamFilter` 认识，照搬一份到框架无法互通。
+### 1.2 硬性禁止
+
+- 禁止 `QueryUtilsX` / `QueryFilterX` / `OperatorX` / `@QueryPlanX` / `@TableX` / `@ColumnX` / `@JoinTableX` 等旧查询 API（已删除）。
+- 禁止 JPA `findAll()` / `JpaRepository` 派生查询直接返回列表；禁止 service 手写拼 SQL 检索（逃生通道除外）。
+- 检索 VO 用 `@SearchBean` + `@DbField`，不得与 JPA `@Entity` 混用在同一类上。
 
 ### 1.3 数据权限
 
-query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterceptor` 自动注入，业务不在检索模型里手写 `tenant_id` / `dept_id`。
+租户 / 逻辑删除 / 数据权限由地基自动注入，业务**不在检索模型里手写** `tenant_id` / `deleted` 条件：
+
+- JPA 通路：`JpaTenantFilterAspect` / `JpaDeletedFilterAspect` / `DataScopeAspect` 在 repository 层拼接。
+- BS 通路：`TenantQueryFilter` / `LogicDeleteQueryFilter` / `DataScopeQueryFilter` 硬覆盖入参，前端无法篡改。
+- 平台超管**不再跨租户查看**，所有角色一律当前租户隔离；无需 controller 手动注入 tenantId。
 
 ## 2. Controller 规范（强制）
 
 - **只用 GET 和 POST**，不用 PUT / DELETE / PATCH。
-- **GET** 承载查询：从 request 直接提取参数 map 走 data 模块（见 1.2）。
+- **GET** 承载查询：从 request 提取参数经 `MapUtils.flatBuilder` 转成协议对象走 data 模块（见 1.1）。
 - **POST** 承载写操作与动作：请求体**必须是 JSON**，用 `@RequestBody` + DTO（带 `@Valid` 校验），不用 `@RequestParam` 堆参数。
 
 ### 2.1 通用 CRUD 分层（纯单表资源优先复用）
@@ -43,14 +49,15 @@ query 通路的租户 / 部门过滤由 starter 的 `ParamFilter` / `QueryInterc
 
 | 层 | 位置 | 职责 |
 |---|---|---|
-| `BaseService<E extends BaseEntity>` | matrix-boot-data | `get`（逻辑删除过滤，查不到返回 null）/`exists`/`list`/`page`/`count`（走 query 通路，实体泛型自动解析）/`save`/`delete`（逻辑删除）；写操作内部用 `require(id)` 兜 NOT_FOUND，差异方法留子类 |
-| `DeletedParamFilter` / `@IncludeDeleted` | matrix-boot-data | query 通路自动注入 `deleted=false`（检索类含 `deleted` 字段才生效），前端不可篡改；查已删除数据须服务端标 `@IncludeDeleted`，与 `@TenantIgnore` 正交可叠加 |
-| `BaseCrudController<E,D,S>` | matrix-boot-web | 固定 list/get/save/delete 四个端点的 HTTP 契约与 Service 编排；子类构造器传 Service 与实体 Class 即零方法接入；三处可覆盖点 `filtersOf`（改写条件）/`toEntity`（装配实体）/`beforeDelete`（删除前钩子）；`/list` 走子类实体、`/list/{plan}` 走 `@QueryPlanX` 白名单检索模型 |
+| `BaseService<E extends BaseEntity>` | matrix-boot-data | `get`（逻辑删除过滤，查不到返回 null）/`exists`/`list`/`page`/`count`（`MapBuilder` 协议，JPA 通路）/`save`/`delete`（逻辑删除）；写操作内部用 `require(id)` 兜 NOT_FOUND，差异方法留子类。Repository 须继承 `JpaSpecificationExecutor<E>` |
+| `SearchExecutor` | matrix-boot-data | 检索 VO / plan 的统一门面（BS 通路）：`page/list/listAll/first/count/sum(Class, MapBuilder)` + 手写 SQL `sql*` 四动词；controller / service 直接注入 |
+| `BaseCrudController<E,D,S>` | matrix-boot-web | 固定 list/get/save/delete 四个端点的 HTTP 契约与 Service 编排；构造器传 Service + 实体 Class + `SearchExecutor`；三处可覆盖点 `rewriteList(result, ctx)`（结果改写）/`toEntity`/`beforeDelete`；`/list` 走实体 JPA 通路、`/list/{plan}` 走 `@SearchPlan` 白名单 VO 的 BS 通路 |
+| `@SearchPlan` | matrix-boot-web | 标注在 controller 类上，声明允许的检索 VO 白名单；`list/{plan}` 按 VO SimpleName 忽略大小写匹配，未声明即 404（fail-closed） |
 
-- **系统字段命名固定**：租户字段一律 `tenantId`（列 `tenant_id`）、逻辑删除标记一律 `deleted`（列 `deleted`），三条通路（findById 兜底 / Hibernate Filter / query ParamFilter）统一按字段名探测，不再支持自定义字段名（框架已移除 `@TenantIdField`）。
-- 页码基准**全平台统一 1 基**（对齐 common 的 `PageParam`/`PageResult`），禁止再用 `PageRequest.of(page,size)` 的 0 基裸语义。
-- `BaseCrudController` 的 plan/entity 派发是**派发器**而非通路混用：命中哪条通路该通路全程自洽，默认实体由后端写死、plan 只能选 `@QueryPlanX` 白名单内的类。
-- **强业务特化资源不接基类**：如 config（加密/分组/明文副本）、dict（平台兜底/幂等 upsert）、iam 授权动作——它们保留各自的 Service/Controller 实现，只让 Service 继承 `BaseService` 复用 `get/delete` 骨架，Controller 保持特化端点不动。判定标准：写操作带业务规则（加密/兜底/唯一键/复杂装配）即不套 `save` 模板。
+- **系统字段命名固定**：租户字段一律 `tenantId`（列 `tenant_id`）、逻辑删除标记一律 `deleted`（列 `deleted`），JPA 切面与 BS 过滤器统一按字段名探测，不支持自定义字段名。
+- 页码基准**全平台统一 1 基**（`PageParam`/`PageResult` 用 `pageNo`/`pageSize`），禁止 `PageRequest.of(page,size)` 的 0 基裸语义。
+- **不继承基类的 controller**（多实体 / 多资源 / 强差异查询）：如 audit（双日志实体）、message（模板+消息+配置）、file（固定 OR 条件+DTO）、change-log（VO 转换+历史端点）——保留独立 Controller，查询直接注入 `SearchExecutor` 走 BS 通路，协议与基类完全一致。
+- **强业务特化资源不接基类**：如 config（加密/明文遮蔽）、dict（平台兜底）、iam 授权动作——保留各自 Service/Controller，只让 Service 继承 `BaseService` 复用骨架。判定标准：写操作带业务规则（加密/兜底/唯一键/复杂装配）即不套 `save` 模板。
 
 ## 3. 认证与 Spring Security 边界
 

@@ -2,6 +2,7 @@ package com.sfi.matrix.app.iam.repository;
 
 import com.sfi.matrix.app.iam.entity.SysUserTenant;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -15,7 +16,7 @@ import java.util.Optional;
  * @author lianghang
  */
 @Repository
-public interface SysUserTenantRepository extends JpaRepository<SysUserTenant, Long> {
+public interface SysUserTenantRepository extends JpaRepository<SysUserTenant, Long>, JpaSpecificationExecutor<SysUserTenant> {
 
     /** 查账号挂的所有租户（登录选租户用，跨租户） */
     List<SysUserTenant> findByUserIdAndDeletedFalse(Long userId);

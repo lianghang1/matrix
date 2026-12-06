@@ -10,6 +10,7 @@ import com.sfi.matrix.app.support.service.dict.DictService;
 import com.sfi.matrix.boot.core.request.IdRequest;
 import com.sfi.matrix.boot.core.result.R;
 import com.sfi.matrix.boot.web.crud.BaseCrudController;
+import com.sfi.matrix.boot.data.search.query.SearchExecutor;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -28,8 +29,8 @@ import javax.validation.Valid;
 @RequestMapping("/api/dict")
 public class DictController extends BaseCrudController<SysDict, DictRequest, DictService> {
 
-    public DictController(DictService service) {
-        super(service, SysDict.class);
+    public DictController(DictService service, SearchExecutor searchExecutor) {
+        super(service, SysDict.class, searchExecutor);
     }
 
     @Override

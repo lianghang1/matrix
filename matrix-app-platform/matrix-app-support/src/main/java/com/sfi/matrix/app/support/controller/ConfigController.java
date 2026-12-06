@@ -18,6 +18,8 @@ import com.sfi.matrix.boot.core.result.R;
 import com.sfi.matrix.boot.core.identity.LoginContext;
 import com.sfi.matrix.boot.core.identity.LoginUser;
 import com.sfi.matrix.boot.web.crud.BaseCrudController;
+import com.sfi.matrix.boot.web.crud.BaseCrudController.ListContext;
+import com.sfi.matrix.boot.data.search.query.SearchExecutor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -46,8 +48,8 @@ import java.util.List;
 @RequestMapping("/api/config")
 public class ConfigController extends BaseCrudController<SysConfig, ConfigCreateRequest, ConfigService> {
 
-    public ConfigController(ConfigService service) {
-        super(service, SysConfig.class);
+    public ConfigController(ConfigService service, SearchExecutor searchExecutor) {
+        super(service, SysConfig.class, searchExecutor);
     }
 
     /** save 已停用：新增走 /create，修改走 /update 或 /secret。 */
@@ -103,11 +105,9 @@ public class ConfigController extends BaseCrudController<SysConfig, ConfigCreate
         return service.toVO(entity);
     }
 
-    /**
-     * 列表出口遮蔽敏感值：基类 page 走 QueryUtilsX 返回明文实体，这里整体转成对外视图。
-     */
+    /** 列表出口遮蔽敏感值：整体转成对外视图。 */
     @Override
-    protected PageResult<?> rewriteList(PageResult<?> result) {
+    protected PageResult<?> rewriteList(PageResult<?> result, ListContext ctx) {
         List<Object> views = new ArrayList<>();
         for (Object item : result.getList()) {
             if (item instanceof SysConfig) {
@@ -116,7 +116,7 @@ public class ConfigController extends BaseCrudController<SysConfig, ConfigCreate
                 views.add(item);
             }
         }
-        return PageResult.of(views, result.getTotal(), result.getPageNum(), result.getPageSize());
+        return PageResult.of(views, result.getTotal(), result.getPageNo(), result.getPageSize());
     }
 
     /**

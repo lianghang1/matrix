@@ -10,8 +10,9 @@ import com.sfi.matrix.app.iam.service.IamService;
 import com.sfi.matrix.app.iam.service.PackageService;
 import com.sfi.matrix.boot.core.request.IdRequest;
 import com.sfi.matrix.boot.core.result.R;
-import com.sfi.matrix.boot.data.query.plan.annotation.QueryPlanX;
+import com.sfi.matrix.boot.web.crud.SearchPlan;
 import com.sfi.matrix.boot.web.crud.BaseCrudController;
+import com.sfi.matrix.boot.data.search.query.SearchExecutor;
 import com.sfi.matrix.boot.web.security.permission.CrudPerm;
 import com.sfi.matrix.boot.web.security.permission.RequirePerm;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -34,13 +35,13 @@ import javax.validation.Valid;
 @CrudPerm(list = IamConstants.PERM_PACKAGE, get = IamConstants.PERM_PACKAGE, save = IamConstants.PERM_PACKAGE, delete = IamConstants.PERM_PACKAGE)
 @RestController
 @RequestMapping("/api/iam/package")
-@QueryPlanX({PackageListPlan.class})
+@SearchPlan({PackageListPlan.class})
 public class PackageController extends BaseCrudController<SysTenantPackage, PackageRequest, PackageService> {
 
     private final IamService iamService;
 
-    public PackageController(PackageService service, IamService iamService) {
-        super(service, SysTenantPackage.class);
+    public PackageController(PackageService service, IamService iamService, SearchExecutor searchExecutor) {
+        super(service, SysTenantPackage.class, searchExecutor);
         this.iamService = iamService;
     }
 

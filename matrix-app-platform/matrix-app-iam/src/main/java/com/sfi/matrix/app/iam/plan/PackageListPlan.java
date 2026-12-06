@@ -1,47 +1,41 @@
 package com.sfi.matrix.app.iam.plan;
 
-import com.sfi.matrix.boot.data.query.plan.annotation.ColumnX;
-import com.sfi.matrix.boot.data.query.plan.annotation.TableX;
+import cn.zhxu.bs.bean.DbField;
+import cn.zhxu.bs.bean.SearchBean;
 
 /**
- * 套餐列表查询计划（通路③ QueryPlan）：主表 sys_tenant_package，
- * 子查询聚合已分配菜单数、已开通租户数，避免 N+1 查询。
- *
- * <p>走 {@code GET /api/iam/package/list/PackageListPlan}。</p>
+ * 套餐列表检索 VO：主表 + 已分配菜单数/已开通租户数聚合。
  *
  * @author lianghang
  */
-@TableX(name = "sys_tenant_package", alias = "p")
+@SearchBean(tables = "sys_tenant_package p")
 public class PackageListPlan {
 
-    @ColumnX("p.id")
+    @DbField("p.id")
     private Long id;
 
-    @ColumnX("p.package_code")
+    @DbField("p.package_code")
     private String packageCode;
 
-    @ColumnX("p.package_name")
+    @DbField("p.package_name")
     private String packageName;
 
-    @ColumnX("p.status")
+    @DbField("p.status")
     private Integer status;
 
-    @ColumnX("p.remark")
+    @DbField("p.remark")
     private String remark;
 
-    @ColumnX("p.create_time")
+    @DbField("p.create_time")
     private java.time.LocalDateTime createTime;
 
-    /** 已分配菜单数 */
-    @ColumnX("(select count(*) from sys_package_menu pm where pm.package_id = p.id and pm.deleted = false)")
+    @DbField("(select count(*) from sys_package_menu pm where pm.package_id = p.id and pm.deleted = false)")
     private Long menuCount;
 
-    /** 已开通该套餐的租户数 */
-    @ColumnX("(select count(*) from sys_tenant t where t.package_id = p.id and t.deleted = false)")
+    @DbField("(select count(*) from sys_tenant t where t.package_id = p.id and t.deleted = false)")
     private Long tenantCount;
 
-    /** 声明该字段以触发 DeletedParamFilter 自动注入主表逻辑删除条件 */
-    @ColumnX("p.deleted")
+    @DbField("p.deleted")
     private Boolean deleted;
 
     public Long getId() { return id; }

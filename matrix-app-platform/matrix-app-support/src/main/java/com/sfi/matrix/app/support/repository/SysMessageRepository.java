@@ -2,6 +2,7 @@ package com.sfi.matrix.app.support.repository;
 
 import com.sfi.matrix.app.support.entity.SysMessage;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -17,7 +18,7 @@ import java.util.Optional;
  * @author lianghang
  */
 @Repository
-public interface SysMessageRepository extends JpaRepository<SysMessage, Long> {
+public interface SysMessageRepository extends JpaRepository<SysMessage, Long>, JpaSpecificationExecutor<SysMessage> {
 
     Optional<SysMessage> findByBizIdAndChannelCodeAndRecipientAndDeletedFalse(
             String bizId, String channelCode, String recipient);

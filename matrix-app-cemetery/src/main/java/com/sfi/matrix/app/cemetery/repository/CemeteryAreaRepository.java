@@ -2,6 +2,7 @@ package com.sfi.matrix.app.cemetery.repository;
 
 import com.sfi.matrix.app.cemetery.entity.CemeteryArea;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -13,7 +14,7 @@ import java.util.Optional;
  * @author lianghang
  */
 @Repository
-public interface CemeteryAreaRepository extends JpaRepository<CemeteryArea, Long> {
+public interface CemeteryAreaRepository extends JpaRepository<CemeteryArea, Long>, JpaSpecificationExecutor<CemeteryArea> {
 
     /** 按上级查子墓区，用于树 */
     List<CemeteryArea> findByParentIdAndDeletedFalseOrderBySortNoAsc(Long parentId);
