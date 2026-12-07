@@ -1,10 +1,6 @@
 package com.sfi.matrix.app.iam.entity;
 
-import com.sfi.matrix.boot.data.jpa.entity.BaseEntity;
-import com.sfi.matrix.boot.data.jpa.logicdelete.JpaDeletedFilterAspect;
-import com.sfi.matrix.boot.data.tenant.aspect.JpaTenantFilterAspect;
-import org.hibernate.annotations.Filter;
-
+import com.sfi.matrix.boot.data.jpa.entity.TenantLogicDeleteEntity;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
@@ -17,16 +13,7 @@ import java.time.LocalDateTime;
  */
 @Entity
 @Table(name = "sys_operate_log")
-@Filter(name = JpaTenantFilterAspect.FILTER_NAME, condition = "tenant_id = :tenantId")
-@Filter(name = JpaDeletedFilterAspect.FILTER_NAME, condition = "deleted = false")
-public class SysOperateLog extends BaseEntity {
-
-    /** 逻辑删除标记，true=已删除；由字段名探测自动过滤 */
-    @Column(name = "deleted")
-    private Boolean deleted = Boolean.FALSE;
-
-    @Column(name = "tenant_id")
-    private String tenantId;
+public class SysOperateLog extends TenantLogicDeleteEntity {
 
     @Column(name = "module")
     private String module;
@@ -66,8 +53,6 @@ public class SysOperateLog extends BaseEntity {
     @Column(name = "oper_time")
     private LocalDateTime operTime;
 
-    public String getTenantId() { return tenantId; }
-    public void setTenantId(String tenantId) { this.tenantId = tenantId; }
     public String getModule() { return module; }
     public void setModule(String module) { this.module = module; }
     public String getOperation() { return operation; }
@@ -93,11 +78,4 @@ public class SysOperateLog extends BaseEntity {
     public LocalDateTime getOperTime() { return operTime; }
     public void setOperTime(LocalDateTime operTime) { this.operTime = operTime; }
 
-    public Boolean getDeleted() {
-        return deleted;
-    }
-
-    public void setDeleted(Boolean deleted) {
-        this.deleted = deleted;
-    }
 }

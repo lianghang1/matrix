@@ -1,10 +1,6 @@
 package com.sfi.matrix.app.cemetery.entity;
 
-import com.sfi.matrix.boot.data.jpa.entity.BaseEntity;
-import com.sfi.matrix.boot.data.jpa.logicdelete.JpaDeletedFilterAspect;
-import com.sfi.matrix.boot.data.tenant.aspect.JpaTenantFilterAspect;
-import org.hibernate.annotations.Filter;
-
+import com.sfi.matrix.boot.data.jpa.entity.TenantLogicDeleteEntity;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
@@ -20,13 +16,7 @@ import javax.persistence.Table;
  */
 @Entity
 @Table(name = "cem_area")
-@Filter(name = JpaTenantFilterAspect.FILTER_NAME, condition = "tenant_id = :tenantId")
-@Filter(name = JpaDeletedFilterAspect.FILTER_NAME, condition = "deleted = false")
-public class CemeteryArea extends BaseEntity {
-
-    /** 逻辑删除标记，true=已删除；由字段名探测自动过滤 */
-    @Column(name = "deleted")
-    private Boolean deleted = Boolean.FALSE;
+public class CemeteryArea extends TenantLogicDeleteEntity {
 
     /** 墓区编码，如 RY / A；同一 parent 下唯一 */
     @Column(name = "area_code", nullable = false, length = 32)
@@ -52,9 +42,6 @@ public class CemeteryArea extends BaseEntity {
     @Column(name = "sort_no")
     private Integer sortNo;
 
-    @Column(name = "tenant_id")
-    private String tenantId;
-
     public String getAreaCode() { return areaCode; }
     public void setAreaCode(String areaCode) { this.areaCode = areaCode; }
 
@@ -73,14 +60,4 @@ public class CemeteryArea extends BaseEntity {
     public Integer getSortNo() { return sortNo; }
     public void setSortNo(Integer sortNo) { this.sortNo = sortNo; }
 
-    public String getTenantId() { return tenantId; }
-    public void setTenantId(String tenantId) { this.tenantId = tenantId; }
-
-    public Boolean getDeleted() {
-        return deleted;
-    }
-
-    public void setDeleted(Boolean deleted) {
-        this.deleted = deleted;
-    }
 }

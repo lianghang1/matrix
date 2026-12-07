@@ -31,8 +31,7 @@ import java.util.stream.Collectors;
  * 推导：内置超管（PLATFORM_ADMIN/TENANT_ADMIN）按 scope/套餐动态取菜单、不落库；
  * 普通角色取 sys_role_menu 再按租户类型裁剪。会话存取、租户过滤、权限拦截由 matrix 承担。</p>
  *
- * <p>注意：登录/切租户发生在无登录态阶段，matrix 的租户 @Filter 不生效，
- * 因此本类所有按租户的查询都<b>显式带 tenantId 条件</b>，不依赖过滤器。</p>
+ * <p>登录/切租户发生在无登录态阶段，因此本类所有按租户的查询都显式带 tenantId 条件。</p>
  *
  * @author lianghang
  */
@@ -953,7 +952,6 @@ public class IamService implements com.sfi.matrix.boot.core.contract.PlatformTen
 
     // ===== 内部工具 =====
 
-    /** 用户在该租户下的有效角色（显式带 tenantId，不依赖 @Filter） */
     private List<SysRole> userRolesOf(Long userId, String tenantId) {
         List<Long> roleIds = userRoleRepository.findByUserIdAndTenantIdAndDeletedFalse(userId, tenantId).stream()
                 .map(SysUserRole::getRoleId).collect(Collectors.toList());

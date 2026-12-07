@@ -13,8 +13,7 @@ import java.time.LocalDateTime;
 /**
  * 数据变更痕迹：标注 {@code @DataChange} 的实体在事务提交后异步落一条。
  *
- * <p>平台级审计表，不加租户 {@code @Filter}——与访问/操作日志同理：跨租户追溯
- * 与匿名链路排查都要能查；租户维度由业务记录本身（recordId 指向的实体）承载。</p>
+ * <p>租户维度由业务记录本身（recordId 指向的实体）承载。</p>
  *
  * @author lianghang
  */

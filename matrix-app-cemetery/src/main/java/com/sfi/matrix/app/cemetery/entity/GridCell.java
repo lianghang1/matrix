@@ -1,10 +1,6 @@
 package com.sfi.matrix.app.cemetery.entity;
 
-import com.sfi.matrix.boot.data.jpa.entity.BaseEntity;
-import com.sfi.matrix.boot.data.jpa.logicdelete.JpaDeletedFilterAspect;
-import com.sfi.matrix.boot.data.tenant.aspect.JpaTenantFilterAspect;
-import org.hibernate.annotations.Filter;
-
+import com.sfi.matrix.boot.data.jpa.entity.TenantLogicDeleteEntity;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
@@ -19,13 +15,7 @@ import javax.persistence.Table;
  */
 @Entity
 @Table(name = "cem_grid_cell")
-@Filter(name = JpaTenantFilterAspect.FILTER_NAME, condition = "tenant_id = :tenantId")
-@Filter(name = JpaDeletedFilterAspect.FILTER_NAME, condition = "deleted = false")
-public class GridCell extends BaseEntity {
-
-    /** 逻辑删除标记，true=已删除；由字段名探测自动过滤 */
-    @Column(name = "deleted")
-    private Boolean deleted = Boolean.FALSE;
+public class GridCell extends TenantLogicDeleteEntity {
 
     /** 所属墓区ID（叶子节点） */
     @Column(name = "area_id", nullable = false)
@@ -47,9 +37,6 @@ public class GridCell extends BaseEntity {
     @Column(name = "tomb_id")
     private Long tombId;
 
-    @Column(name = "tenant_id")
-    private String tenantId;
-
     public Long getAreaId() { return areaId; }
     public void setAreaId(Long areaId) { this.areaId = areaId; }
 
@@ -65,14 +52,4 @@ public class GridCell extends BaseEntity {
     public Long getTombId() { return tombId; }
     public void setTombId(Long tombId) { this.tombId = tombId; }
 
-    public String getTenantId() { return tenantId; }
-    public void setTenantId(String tenantId) { this.tenantId = tenantId; }
-
-    public Boolean getDeleted() {
-        return deleted;
-    }
-
-    public void setDeleted(Boolean deleted) {
-        this.deleted = deleted;
-    }
 }

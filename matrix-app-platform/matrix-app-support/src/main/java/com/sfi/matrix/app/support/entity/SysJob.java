@@ -1,11 +1,8 @@
 package com.sfi.matrix.app.support.entity;
 
-import com.sfi.matrix.boot.data.jpa.entity.BaseEntity;
-import com.sfi.matrix.boot.data.jpa.logicdelete.JpaDeletedFilterAspect;
+import com.sfi.matrix.boot.data.jpa.entity.LogicDeleteEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.hibernate.annotations.Filter;
-
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
@@ -17,7 +14,6 @@ import javax.persistence.Table;
  * 保存后经 {@code JobRegistrar.apply()} 立即生效不重启；表无记录时任务自动用代码默认，
  * 因此本表不是任务注册源，只是"覆盖层"——任务清单始终以代码注册表为准。</p>
  *
- * <p>平台级任务不加租户 {@code @Filter}：调度是实例级全局语义，不按租户隔离。</p>
  *
  * @author lianghang
  */
@@ -25,8 +21,7 @@ import javax.persistence.Table;
 @EqualsAndHashCode(callSuper = true)
 @Entity
 @Table(name = "sys_job")
-@Filter(name = JpaDeletedFilterAspect.FILTER_NAME, condition = "deleted = false")
-public class SysJob extends BaseEntity {
+public class SysJob extends LogicDeleteEntity {
 
     /** 任务标识：@Job name 的非字母数字替换为 '-' 后小写 */
     @Column(name = "job_key")
@@ -53,6 +48,4 @@ public class SysJob extends BaseEntity {
     @Column(name = "description")
     private String description;
 
-    @Column(name = "deleted")
-    private Boolean deleted = Boolean.FALSE;
 }

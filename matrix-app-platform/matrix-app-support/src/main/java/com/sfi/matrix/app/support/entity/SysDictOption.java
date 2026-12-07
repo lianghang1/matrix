@@ -1,10 +1,6 @@
 package com.sfi.matrix.app.support.entity;
 
-import com.sfi.matrix.boot.data.jpa.entity.BaseEntity;
-import com.sfi.matrix.boot.data.jpa.logicdelete.JpaDeletedFilterAspect;
-import com.sfi.matrix.boot.data.tenant.aspect.JpaTenantFilterAspect;
-import org.hibernate.annotations.Filter;
-
+import com.sfi.matrix.boot.data.jpa.entity.TenantLogicDeleteEntity;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
@@ -19,16 +15,7 @@ import javax.persistence.Table;
  */
 @Entity
 @Table(name = "sys_dict_option")
-@Filter(name = JpaTenantFilterAspect.FILTER_NAME, condition = "tenant_id = :tenantId")
-@Filter(name = JpaDeletedFilterAspect.FILTER_NAME, condition = "deleted = false")
-public class SysDictOption extends BaseEntity {
-
-    /** 逻辑删除标记，true=已删除；由字段名探测自动过滤 */
-    @Column(name = "deleted")
-    private Boolean deleted = Boolean.FALSE;
-
-    @Column(name = "tenant_id")
-    private String tenantId;
+public class SysDictOption extends TenantLogicDeleteEntity {
 
     /** 所属字典ID，对应 sys_dict.id */
     @Column(name = "dict_id")
@@ -48,14 +35,6 @@ public class SysDictOption extends BaseEntity {
     /** 状态：1启用 0停用 */
     @Column(name = "status")
     private Integer status = 1;
-
-    public String getTenantId() {
-        return tenantId;
-    }
-
-    public void setTenantId(String tenantId) {
-        this.tenantId = tenantId;
-    }
 
     public Long getDictId() {
         return dictId;
@@ -97,11 +76,4 @@ public class SysDictOption extends BaseEntity {
         this.status = status;
     }
 
-    public Boolean getDeleted() {
-        return deleted;
-    }
-
-    public void setDeleted(Boolean deleted) {
-        this.deleted = deleted;
-    }
 }

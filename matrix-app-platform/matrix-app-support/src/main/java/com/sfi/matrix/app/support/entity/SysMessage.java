@@ -1,12 +1,8 @@
 package com.sfi.matrix.app.support.entity;
 
-import com.sfi.matrix.boot.data.jpa.entity.BaseEntity;
-import com.sfi.matrix.boot.data.jpa.logicdelete.JpaDeletedFilterAspect;
-import com.sfi.matrix.boot.data.tenant.aspect.JpaTenantFilterAspect;
+import com.sfi.matrix.boot.data.jpa.entity.TenantLogicDeleteEntity;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.hibernate.annotations.Filter;
-
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
@@ -28,12 +24,7 @@ import java.time.LocalDateTime;
 @EqualsAndHashCode(callSuper = true)
 @Entity
 @Table(name = "sys_message")
-@Filter(name = JpaTenantFilterAspect.FILTER_NAME, condition = "tenant_id = :tenantId")
-@Filter(name = JpaDeletedFilterAspect.FILTER_NAME, condition = "deleted = false")
-public class SysMessage extends BaseEntity {
-
-    @Column(name = "tenant_id")
-    private String tenantId;
+public class SysMessage extends TenantLogicDeleteEntity {
 
     /** 业务流水号（幂等键，业务方生成） */
     @Column(name = "biz_id")
@@ -123,6 +114,4 @@ public class SysMessage extends BaseEntity {
     @Column(name = "publisher")
     private String publisher;
 
-    @Column(name = "deleted")
-    private Boolean deleted = Boolean.FALSE;
 }

@@ -1,10 +1,6 @@
 package com.sfi.matrix.app.iam.entity;
 
-import com.sfi.matrix.boot.data.jpa.entity.BaseEntity;
-import com.sfi.matrix.boot.data.jpa.logicdelete.JpaDeletedFilterAspect;
-import com.sfi.matrix.boot.data.tenant.aspect.JpaTenantFilterAspect;
-import org.hibernate.annotations.Filter;
-
+import com.sfi.matrix.boot.data.jpa.entity.TenantLogicDeleteEntity;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
@@ -12,23 +8,13 @@ import javax.persistence.Table;
 /**
  * 部门（租户内部组织结构，数据权限的软边界）。
  *
- * <p>部门必须属于某个租户，标租户 @Filter；parentId 自关联构成部门树。
- * 同一账号在不同租户下可属于不同部门（见 SysUserTenant.deptId）。</p>
+ * <p>同一账号在不同租户下可属于不同部门（见 SysUserTenant.deptId）。</p>
  *
  * @author lianghang
  */
 @Entity
 @Table(name = "sys_dept")
-@Filter(name = JpaTenantFilterAspect.FILTER_NAME, condition = "tenant_id = :tenantId")
-@Filter(name = JpaDeletedFilterAspect.FILTER_NAME, condition = "deleted = false")
-public class SysDept extends BaseEntity {
-
-    /** 逻辑删除标记，true=已删除；由字段名探测自动过滤 */
-    @Column(name = "deleted")
-    private Boolean deleted = Boolean.FALSE;
-
-    @Column(name = "tenant_id")
-    private String tenantId;
+public class SysDept extends TenantLogicDeleteEntity {
 
     @Column(name = "dept_name")
     private String deptName;
@@ -45,14 +31,6 @@ public class SysDept extends BaseEntity {
 
     @Column(name = "status")
     private Integer status = 1;
-
-    public String getTenantId() {
-        return tenantId;
-    }
-
-    public void setTenantId(String tenantId) {
-        this.tenantId = tenantId;
-    }
 
     public String getDeptName() {
         return deptName;
@@ -94,11 +72,4 @@ public class SysDept extends BaseEntity {
         this.status = status;
     }
 
-    public Boolean getDeleted() {
-        return deleted;
-    }
-
-    public void setDeleted(Boolean deleted) {
-        this.deleted = deleted;
-    }
 }

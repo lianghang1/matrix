@@ -1,10 +1,7 @@
 package com.sfi.matrix.app.iam.entity;
 
 import com.sfi.matrix.app.iam.constant.IamConstants;
-import com.sfi.matrix.boot.data.jpa.entity.BaseEntity;
-import com.sfi.matrix.boot.data.jpa.logicdelete.JpaDeletedFilterAspect;
-import org.hibernate.annotations.Filter;
-
+import com.sfi.matrix.boot.data.jpa.entity.LogicDeleteEntity;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
@@ -14,19 +11,13 @@ import javax.persistence.Table;
  *
  * <p>菜单/权限点由平台统一定义，不分租户存多份；租户能用哪些菜单由
  * {@link SysTenantPackage}（套餐）控制，用户能用哪些由角色控制。
- * 本表不加租户 @Filter（全局只读定义）。parentId 自关联构成菜单树；
  * menuType 区分目录/菜单/按钮；permission 为权限标识（如 cemetery:tomb:list）。</p>
  *
  * @author lianghang
  */
 @Entity
 @Table(name = "sys_menu")
-@Filter(name = JpaDeletedFilterAspect.FILTER_NAME, condition = "deleted = false")
-public class SysMenu extends BaseEntity {
-
-    /** 逻辑删除标记，true=已删除；由字段名探测自动过滤 */
-    @Column(name = "deleted")
-    private Boolean deleted = Boolean.FALSE;
+public class SysMenu extends LogicDeleteEntity {
 
     @Column(name = "menu_name")
     private String menuName;
@@ -153,11 +144,4 @@ public class SysMenu extends BaseEntity {
         this.visible = visible;
     }
 
-    public Boolean getDeleted() {
-        return deleted;
-    }
-
-    public void setDeleted(Boolean deleted) {
-        this.deleted = deleted;
-    }
 }

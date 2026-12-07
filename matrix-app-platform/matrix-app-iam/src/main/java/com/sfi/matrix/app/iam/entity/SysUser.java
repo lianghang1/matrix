@@ -1,10 +1,7 @@
 package com.sfi.matrix.app.iam.entity;
 
 import com.sfi.matrix.app.iam.constant.IamConstants;
-import com.sfi.matrix.boot.data.jpa.entity.BaseEntity;
-import com.sfi.matrix.boot.data.jpa.logicdelete.JpaDeletedFilterAspect;
-import org.hibernate.annotations.Filter;
-
+import com.sfi.matrix.boot.data.jpa.entity.LogicDeleteEntity;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
@@ -25,12 +22,7 @@ import javax.persistence.Table;
  */
 @Entity
 @Table(name = "sys_user")
-@Filter(name = JpaDeletedFilterAspect.FILTER_NAME, condition = "deleted = false")
-public class SysUser extends BaseEntity {
-
-    /** 逻辑删除标记，true=已删除；由字段名探测自动过滤 */
-    @Column(name = "deleted")
-    private Boolean deleted = Boolean.FALSE;
+public class SysUser extends LogicDeleteEntity {
 
     /** 账号类型：OPERATOR / APP / MEMBER，默认 OPERATOR */
     @Column(name = "account_type")
@@ -112,11 +104,4 @@ public class SysUser extends BaseEntity {
         this.maxSessions = maxSessions;
     }
 
-    public Boolean getDeleted() {
-        return deleted;
-    }
-
-    public void setDeleted(Boolean deleted) {
-        this.deleted = deleted;
-    }
 }

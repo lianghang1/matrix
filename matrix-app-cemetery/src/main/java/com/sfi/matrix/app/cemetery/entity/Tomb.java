@@ -1,10 +1,6 @@
 package com.sfi.matrix.app.cemetery.entity;
 
-import com.sfi.matrix.boot.data.jpa.entity.BaseEntity;
-import com.sfi.matrix.boot.data.jpa.logicdelete.JpaDeletedFilterAspect;
-import com.sfi.matrix.boot.data.tenant.aspect.JpaTenantFilterAspect;
-import org.hibernate.annotations.Filter;
-
+import com.sfi.matrix.boot.data.jpa.entity.TenantLogicDeleteEntity;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
@@ -21,13 +17,7 @@ import java.math.BigDecimal;
  */
 @Entity
 @Table(name = "cem_tomb")
-@Filter(name = JpaTenantFilterAspect.FILTER_NAME, condition = "tenant_id = :tenantId")
-@Filter(name = JpaDeletedFilterAspect.FILTER_NAME, condition = "deleted = false")
-public class Tomb extends BaseEntity {
-
-    /** 逻辑删除标记，true=已删除；由字段名探测自动过滤 */
-    @Column(name = "deleted")
-    private Boolean deleted = Boolean.FALSE;
+public class Tomb extends TenantLogicDeleteEntity {
 
     /** 来源格位ID */
     @Column(name = "grid_cell_id", nullable = false)
@@ -65,9 +55,6 @@ public class Tomb extends BaseEntity {
     @Column(name = "sale_price", precision = 14, scale = 2)
     private BigDecimal salePrice;
 
-    @Column(name = "tenant_id")
-    private String tenantId;
-
     public Long getGridCellId() { return gridCellId; }
     public void setGridCellId(Long gridCellId) { this.gridCellId = gridCellId; }
 
@@ -95,14 +82,4 @@ public class Tomb extends BaseEntity {
     public BigDecimal getSalePrice() { return salePrice; }
     public void setSalePrice(BigDecimal salePrice) { this.salePrice = salePrice; }
 
-    public String getTenantId() { return tenantId; }
-    public void setTenantId(String tenantId) { this.tenantId = tenantId; }
-
-    public Boolean getDeleted() {
-        return deleted;
-    }
-
-    public void setDeleted(Boolean deleted) {
-        this.deleted = deleted;
-    }
 }

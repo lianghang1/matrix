@@ -1,9 +1,6 @@
 package com.sfi.matrix.app.iam.entity;
 
-import com.sfi.matrix.boot.data.jpa.entity.BaseEntity;
-import com.sfi.matrix.boot.data.jpa.logicdelete.JpaDeletedFilterAspect;
-import org.hibernate.annotations.Filter;
-
+import com.sfi.matrix.boot.data.jpa.entity.LogicDeleteEntity;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
@@ -15,12 +12,7 @@ import javax.persistence.Table;
  */
 @Entity
 @Table(name = "sys_package_menu")
-@Filter(name = JpaDeletedFilterAspect.FILTER_NAME, condition = "deleted = false")
-public class SysPackageMenu extends BaseEntity {
-
-    /** 逻辑删除标记，true=已删除；由字段名探测自动过滤 */
-    @Column(name = "deleted")
-    private Boolean deleted = Boolean.FALSE;
+public class SysPackageMenu extends LogicDeleteEntity {
 
     @Column(name = "package_id")
     private Long packageId;
@@ -44,11 +36,4 @@ public class SysPackageMenu extends BaseEntity {
         this.menuId = menuId;
     }
 
-    public Boolean getDeleted() {
-        return deleted;
-    }
-
-    public void setDeleted(Boolean deleted) {
-        this.deleted = deleted;
-    }
 }

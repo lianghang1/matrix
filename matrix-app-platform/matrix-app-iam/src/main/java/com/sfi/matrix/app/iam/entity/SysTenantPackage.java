@@ -1,9 +1,6 @@
 package com.sfi.matrix.app.iam.entity;
 
-import com.sfi.matrix.boot.data.jpa.entity.BaseEntity;
-import com.sfi.matrix.boot.data.jpa.logicdelete.JpaDeletedFilterAspect;
-import org.hibernate.annotations.Filter;
-
+import com.sfi.matrix.boot.data.jpa.entity.LogicDeleteEntity;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
@@ -11,19 +8,13 @@ import javax.persistence.Table;
 /**
  * 租户套餐（平台全局定义，控制租户能开通哪些菜单/功能）。
  *
- * <p>全局表，不加租户 @Filter。sys_tenant.packageId 指向本表；
- * sys_package_menu 描述套餐含哪些菜单。最终权限 = 角色菜单 ∩ 套餐菜单。</p>
+ * <p>sys_package_menu 描述套餐含哪些菜单，最终权限 = 角色菜单 ∩ 套餐菜单。</p>
  *
  * @author lianghang
  */
 @Entity
 @Table(name = "sys_tenant_package")
-@Filter(name = JpaDeletedFilterAspect.FILTER_NAME, condition = "deleted = false")
-public class SysTenantPackage extends BaseEntity {
-
-    /** 逻辑删除标记，true=已删除；由字段名探测自动过滤 */
-    @Column(name = "deleted")
-    private Boolean deleted = Boolean.FALSE;
+public class SysTenantPackage extends LogicDeleteEntity {
 
     @Column(name = "package_code")
     private String packageCode;
@@ -69,11 +60,4 @@ public class SysTenantPackage extends BaseEntity {
         this.status = status;
     }
 
-    public Boolean getDeleted() {
-        return deleted;
-    }
-
-    public void setDeleted(Boolean deleted) {
-        this.deleted = deleted;
-    }
 }

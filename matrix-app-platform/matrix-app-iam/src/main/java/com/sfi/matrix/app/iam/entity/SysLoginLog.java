@@ -1,9 +1,6 @@
 package com.sfi.matrix.app.iam.entity;
 
-import com.sfi.matrix.boot.data.jpa.entity.BaseEntity;
-import com.sfi.matrix.boot.data.jpa.logicdelete.JpaDeletedFilterAspect;
-import org.hibernate.annotations.Filter;
-
+import com.sfi.matrix.boot.data.jpa.entity.LogicDeleteEntity;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
@@ -12,18 +9,12 @@ import java.time.LocalDateTime;
 /**
  * 登录审计日志：记录每次登录尝试（成功/失败）的账号、来源、结果与原因。
  *
- * <p>不加租户 @Filter：登录失败时可能尚未定位租户，按 user 审计即可。</p>
  *
  * @author lianghang
  */
 @Entity
 @Table(name = "sys_login_log")
-@Filter(name = JpaDeletedFilterAspect.FILTER_NAME, condition = "deleted = false")
-public class SysLoginLog extends BaseEntity {
-
-    /** 逻辑删除标记，true=已删除；由字段名探测自动过滤 */
-    @Column(name = "deleted")
-    private Boolean deleted = Boolean.FALSE;
+public class SysLoginLog extends LogicDeleteEntity {
 
     @Column(name = "username")
     private String username;
@@ -127,11 +118,4 @@ public class SysLoginLog extends BaseEntity {
     public LocalDateTime getLoginTime() { return loginTime; }
     public void setLoginTime(LocalDateTime loginTime) { this.loginTime = loginTime; }
 
-    public Boolean getDeleted() {
-        return deleted;
-    }
-
-    public void setDeleted(Boolean deleted) {
-        this.deleted = deleted;
-    }
 }

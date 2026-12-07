@@ -1,11 +1,7 @@
 package com.sfi.matrix.app.support.entity;
 
-import com.sfi.matrix.boot.data.jpa.entity.BaseEntity;
-import com.sfi.matrix.boot.data.jpa.logicdelete.JpaDeletedFilterAspect;
-import com.sfi.matrix.boot.data.tenant.aspect.JpaTenantFilterAspect;
+import com.sfi.matrix.boot.data.jpa.entity.TenantLogicDeleteEntity;
 import org.dromara.x.file.storage.core.FileInfo;
-import org.hibernate.annotations.Filter;
-
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
@@ -23,16 +19,7 @@ import javax.persistence.Table;
  */
 @Entity
 @Table(name = "sys_file")
-@Filter(name = JpaTenantFilterAspect.FILTER_NAME, condition = "tenant_id = :tenantId")
-@Filter(name = JpaDeletedFilterAspect.FILTER_NAME, condition = "deleted = false")
-public class SysFile extends BaseEntity {
-
-    /** 逻辑删除标记，true=已删除；由字段名探测自动过滤 */
-    @Column(name = "deleted")
-    private Boolean deleted = Boolean.FALSE;
-
-    @Column(name = "tenant_id")
-    private String tenantId;
+public class SysFile extends TenantLogicDeleteEntity {
 
     /** 存储配置标识，对应含密钥/basePath 的平台配置 */
     @Column(name = "config_id")
@@ -129,14 +116,6 @@ public class SysFile extends BaseEntity {
     /** 分片会话阶段：INITIATED/UPLOADING/COMPLETED/ABORTED，非分片为空 */
     @Column(name = "multipart_state")
     private String multipartState;
-
-    public String getTenantId() {
-        return tenantId;
-    }
-
-    public void setTenantId(String tenantId) {
-        this.tenantId = tenantId;
-    }
 
     public String getConfigId() {
         return configId;
@@ -312,14 +291,6 @@ public class SysFile extends BaseEntity {
 
     public void setMultipartState(String multipartState) {
         this.multipartState = multipartState;
-    }
-
-    public Boolean getDeleted() {
-        return deleted;
-    }
-
-    public void setDeleted(Boolean deleted) {
-        this.deleted = deleted;
     }
 
     /** 从记录重建对象存储 FileInfo，thumbnail=true 时取缩略图坐标与元信息 */

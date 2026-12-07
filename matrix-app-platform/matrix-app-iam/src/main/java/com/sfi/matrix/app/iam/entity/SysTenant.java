@@ -1,9 +1,6 @@
 package com.sfi.matrix.app.iam.entity;
 
-import com.sfi.matrix.boot.data.jpa.entity.BaseEntity;
-import com.sfi.matrix.boot.data.jpa.logicdelete.JpaDeletedFilterAspect;
-import org.hibernate.annotations.Filter;
-
+import com.sfi.matrix.boot.data.jpa.entity.LogicDeleteEntity;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
@@ -12,19 +9,13 @@ import java.time.LocalDate;
 /**
  * 租户（IAM 通用能力）。
  *
- * <p>租户表是平台级元数据，不加租户 @Filter——否则登录还没定位到租户时无从过滤。
- * packageId 指向该租户开通的套餐，决定租户能用哪些菜单；expireTime 到期后停用。</p>
+ * <p>packageId 指向该租户开通的套餐，决定租户能用哪些菜单；expireTime 到期后停用。</p>
  *
  * @author lianghang
  */
 @Entity
 @Table(name = "sys_tenant")
-@Filter(name = JpaDeletedFilterAspect.FILTER_NAME, condition = "deleted = false")
-public class SysTenant extends BaseEntity {
-
-    /** 逻辑删除标记，true=已删除；由字段名探测自动过滤 */
-    @Column(name = "deleted")
-    private Boolean deleted = Boolean.FALSE;
+public class SysTenant extends LogicDeleteEntity {
 
     @Column(name = "tenant_code")
     private String tenantCode;
@@ -95,11 +86,4 @@ public class SysTenant extends BaseEntity {
         this.remark = remark;
     }
 
-    public Boolean getDeleted() {
-        return deleted;
-    }
-
-    public void setDeleted(Boolean deleted) {
-        this.deleted = deleted;
-    }
 }

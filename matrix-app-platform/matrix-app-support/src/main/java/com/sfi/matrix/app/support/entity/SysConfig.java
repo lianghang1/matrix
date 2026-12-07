@@ -1,11 +1,7 @@
 package com.sfi.matrix.app.support.entity;
 
 import com.sfi.matrix.boot.data.jpa.datachange.DataChange;
-import com.sfi.matrix.boot.data.jpa.entity.BaseEntity;
-import com.sfi.matrix.boot.data.jpa.logicdelete.JpaDeletedFilterAspect;
-import com.sfi.matrix.boot.data.tenant.aspect.JpaTenantFilterAspect;
-import org.hibernate.annotations.Filter;
-
+import com.sfi.matrix.boot.data.jpa.entity.TenantLogicDeleteEntity;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
@@ -21,16 +17,7 @@ import javax.persistence.Table;
 @Entity
 @Table(name = "sys_config")
 @DataChange("系统参数")
-@Filter(name = JpaTenantFilterAspect.FILTER_NAME, condition = "tenant_id = :tenantId")
-@Filter(name = JpaDeletedFilterAspect.FILTER_NAME, condition = "deleted = false")
-public class SysConfig extends BaseEntity {
-
-    /** 逻辑删除标记，true=已删除；由字段名探测自动过滤 */
-    @Column(name = "deleted")
-    private Boolean deleted = Boolean.FALSE;
-
-    @Column(name = "tenant_id")
-    private String tenantId;
+public class SysConfig extends TenantLogicDeleteEntity {
 
     /** 配置分组：DEFAULT 或如 wechat.pay（一组多 key 配置） */
     @Column(name = "config_group")
@@ -46,21 +33,12 @@ public class SysConfig extends BaseEntity {
     @Column(name = "value_type")
     private String valueType;
 
-    /** 是否敏感值：true 时写入加密落库、读取解密返回 */
-    /** 列名用 need_encrypt，避开 MySQL 8 保留字，属性名 needEncrypt */
+    /** 是否敏感值：true 时写入加密落库、读取解密返回 列名用 need_encrypt，避开 MySQL 8 保留字，属性名 needEncrypt */
     @Column(name = "need_encrypt")
     private Boolean needEncrypt = Boolean.FALSE;
 
     @Column(name = "remark")
     private String remark;
-
-    public String getTenantId() {
-        return tenantId;
-    }
-
-    public void setTenantId(String tenantId) {
-        this.tenantId = tenantId;
-    }
 
     public String getConfigGroup() {
         return configGroup;
@@ -110,11 +88,4 @@ public class SysConfig extends BaseEntity {
         this.remark = remark;
     }
 
-    public Boolean getDeleted() {
-        return deleted;
-    }
-
-    public void setDeleted(Boolean deleted) {
-        this.deleted = deleted;
-    }
 }

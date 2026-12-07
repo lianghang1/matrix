@@ -1,9 +1,6 @@
 package com.sfi.matrix.app.iam.entity;
 
-import com.sfi.matrix.boot.data.jpa.entity.BaseEntity;
-import com.sfi.matrix.boot.data.jpa.logicdelete.JpaDeletedFilterAspect;
-import org.hibernate.annotations.Filter;
-
+import com.sfi.matrix.boot.data.jpa.entity.LogicDeleteEntity;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.Table;
@@ -12,18 +9,13 @@ import java.time.LocalDateTime;
 /**
  * 统一访问日志：一次 HTTP 请求一条，覆盖成功、业务失败、参数校验失败、权限拒绝、解密失败。
  *
- * <p>由框架层 AccessLogFilter 采集、经 {@code AccessLogRecorder} 扩展点落库；
- * 入参/响应/异常均已脱敏截断，原文不入库。</p>
- *
- * <p>不加租户 @Filter：访问日志是平台级全量审计（匿名请求、跨租户排查都要能查），
- * 且落库发生在异步线程、无登录上下文——按 tenantId 普通字段记录即可，与 SysLoginLog 同理。</p>
+ * <p>由框架层 AccessLogFilter 采集、经 {@code AccessLogRecorder} 扩展点落库；入参/响应/异常均已脱敏截断。</p>
  *
  * @author lianghang
  */
 @Entity
 @Table(name = "sys_access_log")
-@Filter(name = JpaDeletedFilterAspect.FILTER_NAME, condition = "deleted = false")
-public class SysAccessLog extends BaseEntity {
+public class SysAccessLog extends LogicDeleteEntity {
 
     @Column(name = "trace_id")
     private String traceId;
@@ -106,9 +98,6 @@ public class SysAccessLog extends BaseEntity {
     @Column(name = "duration_ms")
     private Long durationMs;
 
-    @Column(name = "deleted")
-    private Boolean deleted = Boolean.FALSE;
-
     public String getTraceId() { return traceId; }
     public void setTraceId(String traceId) { this.traceId = traceId; }
     public Long getUserId() { return userId; }
@@ -163,6 +152,4 @@ public class SysAccessLog extends BaseEntity {
     public void setEndTime(LocalDateTime endTime) { this.endTime = endTime; }
     public Long getDurationMs() { return durationMs; }
     public void setDurationMs(Long durationMs) { this.durationMs = durationMs; }
-    public Boolean getDeleted() { return deleted; }
-    public void setDeleted(Boolean deleted) { this.deleted = deleted; }
 }
