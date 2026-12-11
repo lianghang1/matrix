@@ -29,6 +29,11 @@
             <artifactId>matrix-app-support</artifactId>
             <version>1.0.0-SNAPSHOT</version>
         </dependency>
+        <dependency>
+            <groupId>com.sfi.matrix.app</groupId>
+            <artifactId>matrix-app-goods</artifactId>
+            <version>1.0.0-SNAPSHOT</version>
+        </dependency>
 
         <!--
           token 会话运行期强依赖 Redis（验证码/登录失败锁定/token 存储）。

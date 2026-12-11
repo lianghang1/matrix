@@ -21,5 +21,6 @@
     <modules>
         <module>matrix-app-iam</module>
         <module>matrix-app-support</module>
+        <module>matrix-app-goods</module>
     </modules>
 </project>

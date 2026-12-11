@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.9.xsd">
+
+    <!-- 商品分类：parentId 自关联两级 -->
+    <changeSet id="goods-001-category" author="lianghang">
+        <createTable tableName="go_goods_category" remarks="商品分类">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_go_goods_category"/>
+            </column>
+            <column name="tenant_id" type="VARCHAR(64)" remarks="租户ID"/>
+            <column name="category_code" type="VARCHAR(64)" remarks="分类编码"/>
+            <column name="category_name" type="VARCHAR(128)" remarks="分类名称"/>
+            <column name="parent_id" type="BIGINT" remarks="上级分类ID，根为null"/>
+            <column name="sort_no" type="INT" remarks="排序号"/>
+            <column name="status" type="INT" remarks="状态：1启用 0停用"/>
+            <column name="create_time" type="DATETIME"><constraints nullable="false"/></column>
+            <column name="update_time" type="DATETIME"/>
+            <column name="create_by" type="VARCHAR(64)"/>
+            <column name="update_by" type="VARCHAR(64)"/>
+            <column name="deleted" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+        </createTable>
+        <createIndex tableName="go_goods_category" indexName="idx_go_gc_tenant_parent">
+            <column name="tenant_id"/>
+            <column name="parent_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 商品/服务 SPU -->
+    <changeSet id="goods-001-goods" author="lianghang">
+        <createTable tableName="go_goods" remarks="商品/服务SPU">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_go_goods"/>
+            </column>
+            <column name="tenant_id" type="VARCHAR(64)" remarks="租户ID"/>
+            <column name="goods_type" type="VARCHAR(16)" remarks="GOODS商品/SERVICE服务"/>
+            <column name="goods_code" type="VARCHAR(64)" remarks="商品编码"/>
+            <column name="goods_name" type="VARCHAR(128)" remarks="商品名称"/>
+            <column name="category_id" type="BIGINT" remarks="分类ID"/>
+            <column name="unit" type="VARCHAR(16)" remarks="单位"/>
+            <column name="barcode" type="VARCHAR(64)" remarks="条码"/>
+            <column name="spec" type="VARCHAR(128)" remarks="单规格描述"/>
+            <column name="price" type="DECIMAL(12,2)" remarks="参考售价"/>
+            <column name="cost_price" type="DECIMAL(12,2)" remarks="成本价"/>
+            <column name="status" type="INT" remarks="状态：1上架 0下架"/>
+            <column name="sort_no" type="INT" remarks="排序号"/>
+            <column name="remark" type="VARCHAR(255)" remarks="备注"/>
+            <column name="create_time" type="DATETIME"><constraints nullable="false"/></column>
+            <column name="update_time" type="DATETIME"/>
+            <column name="create_by" type="VARCHAR(64)"/>
+            <column name="update_by" type="VARCHAR(64)"/>
+            <column name="deleted" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="go_goods"
+                             columnNames="tenant_id, goods_code, deleted"
+                             constraintName="uk_go_goods_code"/>
+        <createIndex tableName="go_goods" indexName="idx_go_goods_tenant_type">
+            <column name="tenant_id"/>
+            <column name="goods_type"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 商品销售规格项 -->
+    <changeSet id="goods-001-spec" author="lianghang">
+        <createTable tableName="go_goods_spec" remarks="商品销售规格项">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_go_goods_spec"/>
+            </column>
+            <column name="tenant_id" type="VARCHAR(64)" remarks="租户ID"/>
+            <column name="goods_id" type="BIGINT" remarks="商品ID"/>
+            <column name="spec_name" type="VARCHAR(64)" remarks="规格名，如颜色"/>
+            <column name="spec_value" type="VARCHAR(64)" remarks="规格值，如红"/>
+            <column name="pic_url" type="VARCHAR(255)" remarks="规格图片"/>
+            <column name="sort_no" type="INT" remarks="排序号"/>
+            <column name="create_time" type="DATETIME"><constraints nullable="false"/></column>
+            <column name="update_time" type="DATETIME"/>
+            <column name="create_by" type="VARCHAR(64)"/>
+            <column name="update_by" type="VARCHAR(64)"/>
+            <column name="deleted" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+        </createTable>
+        <createIndex tableName="go_goods_spec" indexName="idx_go_spec_goods">
+            <column name="goods_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 商品/服务属性参数 -->
+    <changeSet id="goods-001-attr" author="lianghang">
+        <createTable tableName="go_goods_attr" remarks="商品/服务属性参数">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_go_goods_attr"/>
+            </column>
+            <column name="tenant_id" type="VARCHAR(64)" remarks="租户ID"/>
+            <column name="goods_id" type="BIGINT" remarks="商品/服务ID"/>
+            <column name="attr_name" type="VARCHAR(64)" remarks="属性名"/>
+            <column name="attr_value" type="VARCHAR(255)" remarks="属性值"/>
+            <column name="sort_no" type="INT" remarks="排序号"/>
+            <column name="create_time" type="DATETIME"><constraints nullable="false"/></column>
+            <column name="update_time" type="DATETIME"/>
+            <column name="create_by" type="VARCHAR(64)"/>
+            <column name="update_by" type="VARCHAR(64)"/>
+            <column name="deleted" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+        </createTable>
+        <createIndex tableName="go_goods_attr" indexName="idx_go_attr_goods">
+            <column name="goods_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- SKU -->
+    <changeSet id="goods-001-sku" author="lianghang">
+        <createTable tableName="go_sku" remarks="商品SKU">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_go_sku"/>
+            </column>
+            <column name="tenant_id" type="VARCHAR(64)" remarks="租户ID"/>
+            <column name="goods_id" type="BIGINT" remarks="商品ID"/>
+            <column name="spec_values" type="VARCHAR(255)" remarks="规格组合值"/>
+            <column name="sku_code" type="VARCHAR(64)" remarks="SKU编码/条码"/>
+            <column name="price" type="DECIMAL(12,2)" remarks="售价"/>
+            <column name="pic_url" type="VARCHAR(255)" remarks="图片"/>
+            <column name="status" type="INT" remarks="状态：1启用 0停用"/>
+            <column name="create_time" type="DATETIME"><constraints nullable="false"/></column>
+            <column name="update_time" type="DATETIME"/>
+            <column name="create_by" type="VARCHAR(64)"/>
+            <column name="update_by" type="VARCHAR(64)"/>
+            <column name="deleted" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="go_sku"
+                             columnNames="tenant_id, goods_id, spec_values, deleted"
+                             constraintName="uk_go_sku_spec"/>
+        <createIndex tableName="go_sku" indexName="idx_go_sku_goods">
+            <column name="goods_id"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 仓库 -->
+    <changeSet id="goods-001-warehouse" author="lianghang">
+        <createTable tableName="go_warehouse" remarks="仓库">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_go_warehouse"/>
+            </column>
+            <column name="tenant_id" type="VARCHAR(64)" remarks="租户ID"/>
+            <column name="warehouse_code" type="VARCHAR(64)" remarks="仓库编码"/>
+            <column name="warehouse_name" type="VARCHAR(128)" remarks="仓库名称"/>
+            <column name="address" type="VARCHAR(255)" remarks="地址"/>
+            <column name="status" type="INT" remarks="状态：1启用 0停用"/>
+            <column name="create_time" type="DATETIME"><constraints nullable="false"/></column>
+            <column name="update_time" type="DATETIME"/>
+            <column name="create_by" type="VARCHAR(64)"/>
+            <column name="update_by" type="VARCHAR(64)"/>
+            <column name="deleted" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="go_warehouse"
+                             columnNames="tenant_id, warehouse_code, deleted"
+                             constraintName="uk_go_warehouse_code"/>
+    </changeSet>
+
+    <!-- 库存台账 -->
+    <changeSet id="goods-001-stock" author="lianghang">
+        <createTable tableName="go_stock" remarks="库存台账">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_go_stock"/>
+            </column>
+            <column name="tenant_id" type="VARCHAR(64)" remarks="租户ID"/>
+            <column name="sku_id" type="BIGINT" remarks="SKU ID"/>
+            <column name="warehouse_id" type="BIGINT" remarks="仓库ID"/>
+            <column name="quantity" type="DECIMAL(12,2)" defaultValueNumeric="0" remarks="在库总量（含锁定）"/>
+            <column name="locked_qty" type="DECIMAL(12,2)" defaultValueNumeric="0" remarks="已锁定量"/>
+            <column name="create_time" type="DATETIME"><constraints nullable="false"/></column>
+            <column name="update_time" type="DATETIME"/>
+            <column name="create_by" type="VARCHAR(64)"/>
+            <column name="update_by" type="VARCHAR(64)"/>
+            <column name="deleted" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="go_stock"
+                             columnNames="tenant_id, sku_id, warehouse_id, deleted"
+                             constraintName="uk_go_stock_sku_wh"/>
+    </changeSet>
+
+    <!-- 库存流水：idem_key 唯一保证幂等 -->
+    <changeSet id="goods-001-stockflow" author="lianghang">
+        <createTable tableName="go_stock_flow" remarks="库存流水">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_go_stock_flow"/>
+            </column>
+            <column name="tenant_id" type="VARCHAR(64)" remarks="租户ID"/>
+            <column name="sku_id" type="BIGINT" remarks="SKU ID"/>
+            <column name="warehouse_id" type="BIGINT" remarks="仓库ID"/>
+            <column name="action" type="VARCHAR(16)" remarks="动作IN/LOCK/UNLOCK/OUTBOUND/RESTORE/ADJUST"/>
+            <column name="change_qty" type="DECIMAL(12,2)" remarks="变动量"/>
+            <column name="after_quantity" type="DECIMAL(12,2)" remarks="变动后在库量快照"/>
+            <column name="after_locked_qty" type="DECIMAL(12,2)" remarks="变动后锁定量快照"/>
+            <column name="biz_no" type="VARCHAR(64)" remarks="业务单号（追溯用，可重复）"/>
+            <column name="idem_key" type="VARCHAR(128)" remarks="操作幂等键（唯一）"/>
+            <column name="remark" type="VARCHAR(255)" remarks="备注"/>
+            <column name="create_time" type="DATETIME"><constraints nullable="false"/></column>
+            <column name="update_time" type="DATETIME"/>
+            <column name="create_by" type="VARCHAR(64)"/>
+            <column name="update_by" type="VARCHAR(64)"/>
+            <column name="deleted" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="go_stock_flow"
+                             columnNames="tenant_id, idem_key, deleted"
+                             constraintName="uk_go_flow_idem"/>
+        <createIndex tableName="go_stock_flow" indexName="idx_go_flow_biz">
+            <column name="tenant_id"/>
+            <column name="biz_no"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>
