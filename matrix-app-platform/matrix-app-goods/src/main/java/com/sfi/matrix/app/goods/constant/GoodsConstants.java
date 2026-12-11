@@ -33,6 +33,8 @@ public final class GoodsConstants {
     public static final String ACTION_LOCK = "LOCK";
     public static final String ACTION_UNLOCK = "UNLOCK";
     public static final String ACTION_CONFIRM = "CONFIRM";
+    /** 撤销核销：已核销订单退回未付款，实物回仓并重新锁定给该订单。 */
+    public static final String ACTION_UNCONFIRM = "UNCONFIRM";
     public static final String ACTION_CANCEL = "CANCEL";
     public static final String ACTION_REFUND = "REFUND";
     public static final String ACTION_TRANSFER_OUT = "TRANSFER_OUT";
@@ -45,6 +47,8 @@ public final class GoodsConstants {
     public static final String RESERVE_PENDING = "PENDING";
     /** 已核销：支付后锁定转为真实出库，不可再改数量或取消。 */
     public static final String RESERVE_CONFIRMED = "CONFIRMED";
+    /** 已撤销核销：核销后退回未付款，实物回仓并重新锁定给该订单，可再次核销。 */
+    public static final String RESERVE_UNCONFIRMED = "UNCONFIRMED";
     /** 已取消：订单取消，锁定已归还可售。 */
     public static final String RESERVE_CANCELLED = "CANCELLED";
     /** 已退款：已核销的订单退款，实物已还原在库。 */

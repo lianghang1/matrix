@@ -65,6 +65,15 @@ public interface StockRepository extends JpaRepository<Stock, Long>, JpaSpecific
             + "and s.lockedQty >= :n")
     int outboundFromLock(@Param("id") Long id, @Param("tenantId") String tenantId, @Param("n") BigDecimal n);
 
+    /**
+     * 撤销核销：quantity += n 且 locked += n，核销的逆操作。
+     * 两列同增，可售量与不变量 locked ≤ quantity 均保持不变，无需额外守卫。
+     */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update Stock s set s.quantity = s.quantity + :n, s.lockedQty = s.lockedQty + :n "
+            + "where s.id = :id and s.tenantId = :tenantId and s.deleted = false")
+    int restoreToLock(@Param("id") Long id, @Param("tenantId") String tenantId, @Param("n") BigDecimal n);
+
     /** 手动发货（无锁定）：quantity -= n，前提可用量 ≥ n */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update Stock s set s.quantity = s.quantity - :n "

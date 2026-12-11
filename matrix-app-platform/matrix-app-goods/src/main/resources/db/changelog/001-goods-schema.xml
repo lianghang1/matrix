@@ -188,7 +188,7 @@
             <column name="tenant_id" type="VARCHAR(64)" remarks="租户ID"/>
             <column name="sku_id" type="BIGINT" remarks="SKU ID"/>
             <column name="warehouse_id" type="BIGINT" remarks="仓库ID"/>
-            <column name="action" type="VARCHAR(16)" remarks="动作IN/OUT/LOCK/UNLOCK/CANCEL/CONFIRM/REFUND/TRANSFER_OUT/TRANSFER_IN/CHECK"/>
+            <column name="action" type="VARCHAR(16)" remarks="动作IN/OUT/LOCK/UNLOCK/CANCEL/CONFIRM/UNCONFIRM/REFUND/TRANSFER_OUT/TRANSFER_IN/CHECK"/>
             <column name="change_qty" type="DECIMAL(12,2)" remarks="变动量"/>
             <column name="after_quantity" type="DECIMAL(12,2)" remarks="变动后在库量快照"/>
             <column name="after_locked_qty" type="DECIMAL(12,2)" remarks="变动后锁定量快照"/>
@@ -223,7 +223,7 @@
             <column name="warehouse_id" type="BIGINT" remarks="仓库ID"/>
             <column name="quantity" type="DECIMAL(12,2)" remarks="当前锁定数量"/>
             <column name="rev" type="INT" defaultValueNumeric="0" remarks="修订号，每次数量变更自增，用于乐观并发控制"/>
-            <column name="status" type="VARCHAR(16)" remarks="状态：PENDING待核销/CONFIRMED已核销/CANCELLED已取消/REFUNDED已退款"/>
+            <column name="status" type="VARCHAR(16)" remarks="状态：PENDING待核销/CONFIRMED已核销/UNCONFIRMED已撤销核销/CANCELLED已取消/REFUNDED已退款"/>
             <column name="create_time" type="DATETIME"><constraints nullable="false"/></column>
             <column name="update_time" type="DATETIME"/>
             <column name="create_by" type="VARCHAR(64)"/>

@@ -27,7 +27,7 @@ import java.util.UUID;
 /**
  * 库存服务：全系统唯一改库存的入口。
  *
- * <p>分两个业务域：订单域按订单号定位预占单，锁定、核销、取消、退款各自按状态机流转，
+ * <p>分两个业务域：订单域按订单号定位预占单，锁定、核销、撤销核销、取消、退款各自按状态机流转，
  * 库房与数量在锁定时确定，后续动作无需重复传递；进销存域的入/出/调/盘是独立单据，
  * 库房与数量由单据明细给出，两域互不写对方的数据。</p>
  *
@@ -61,7 +61,7 @@ public class StockService {
     /**
      * 下单或改数量：把该订单在该 SKU 的锁定量设为目标值。
      * 目标值与当前值的差额为正时补锁、为负时释放、相等时幂等不变。
-     * 只有待核销状态可改数量，其余状态报错。
+     * 待核销与已撤销核销（未付款）状态可改数量，其余状态报错。
      */
     @Transactional(rollbackFor = Exception.class)
     public void reserve(String orderNo, Long skuId, Long warehouseId, BigDecimal targetQty) {
@@ -74,7 +74,7 @@ public class StockService {
         StockReservation reservation = reservationRepository
                 .findByTenantIdAndOrderNoAndSkuId(tenantId, orderNo, skuId).orElse(null);
 
-        if (reservation != null && !GoodsConstants.RESERVE_PENDING.equals(reservation.getStatus())) {
+        if (reservation != null && !isEditableStatus(reservation.getStatus())) {
             throw BizException.of(GlobalErrorCode.BAD_REQUEST, "预占单当前状态不允许改数量");
         }
         BigDecimal current = reservation == null ? BigDecimal.ZERO : reservation.getQuantity();
@@ -112,7 +112,7 @@ public class StockService {
                 throw BizException.of(GlobalErrorCode.CONFLICT, "预占单状态已变更");
             }
         } else if (reservationRepository.setQuantity(reservation.getId(), tenantId, targetQty,
-                reservation.getRev(), GoodsConstants.RESERVE_PENDING) == 0) {
+                reservation.getRev(), reservation.getStatus()) == 0) {
             throw BizException.of(GlobalErrorCode.CONFLICT, "预占单数量已被并发修改");
         }
     }
@@ -120,7 +120,7 @@ public class StockService {
     /**
      * 结算核销：把该订单在该 SKU 的锁定转为真实出库。
      * 核销数量取预占单自己的锁定量，调用方不传数量与库房。
-     * 待核销→已核销；已核销/已退款幂等返回；已取消/无预占单报错。
+     * 待核销/已撤销核销（重新支付）→已核销；已核销/已退款幂等返回；已取消/无预占单报错。
      */
     @Transactional(rollbackFor = Exception.class)
     public void confirm(String orderNo, Long skuId) {
@@ -130,7 +130,8 @@ public class StockService {
                 || GoodsConstants.RESERVE_REFUNDED.equals(reservation.getStatus())) {
             return;
         }
-        if (!GoodsConstants.RESERVE_PENDING.equals(reservation.getStatus())) {
+        if (!GoodsConstants.RESERVE_PENDING.equals(reservation.getStatus())
+                && !GoodsConstants.RESERVE_UNCONFIRMED.equals(reservation.getStatus())) {
             throw BizException.of(GlobalErrorCode.BAD_REQUEST, "预占单当前状态不允许核销");
         }
 
@@ -141,7 +142,7 @@ public class StockService {
             throw BizException.of(GlobalErrorCode.BAD_REQUEST, "锁定量不足，无法结算出库");
         }
         if (reservationRepository.changeStatus(reservation.getId(), tenantId,
-                GoodsConstants.RESERVE_PENDING, GoodsConstants.RESERVE_CONFIRMED) == 0) {
+                reservation.getStatus(), GoodsConstants.RESERVE_CONFIRMED) == 0) {
             throw BizException.of(GlobalErrorCode.CONFLICT, "预占单状态已变更");
         }
         if (n.signum() > 0) {
@@ -151,8 +152,40 @@ public class StockService {
     }
 
     /**
+     * 撤销核销：把已核销订单退回未付款，实物回仓并重新锁定给该订单。
+     * 在库 += n 且锁定 += n，可售量不变，订单可直接再次核销（重新支付）。
+     * 已核销→已撤销核销；已撤销核销幂等返回；未核销/已取消/已退款/无预占单报错。
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public void unconfirm(String orderNo, Long skuId) {
+        String tenantId = LoginContext.currentTenantId();
+        StockReservation reservation = requireReservation(orderNo, skuId, tenantId);
+        if (GoodsConstants.RESERVE_UNCONFIRMED.equals(reservation.getStatus())) {
+            return;
+        }
+        if (!GoodsConstants.RESERVE_CONFIRMED.equals(reservation.getStatus())) {
+            throw BizException.of(GlobalErrorCode.BAD_REQUEST, "预占单当前状态不允许撤销核销");
+        }
+
+        Stock stock = lockStock(skuId, reservation.getWarehouseId(), tenantId);
+        BigDecimal n = reservation.getQuantity();
+        if (n.signum() > 0
+                && stockRepository.restoreToLock(stock.getId(), tenantId, n) == 0) {
+            throw BizException.of(GlobalErrorCode.SYSTEM_ERROR, "撤销核销回仓失败");
+        }
+        if (reservationRepository.changeStatus(reservation.getId(), tenantId,
+                GoodsConstants.RESERVE_CONFIRMED, GoodsConstants.RESERVE_UNCONFIRMED) == 0) {
+            throw BizException.of(GlobalErrorCode.CONFLICT, "预占单状态已变更");
+        }
+        if (n.signum() > 0) {
+            recordFlowOrder(GoodsConstants.ACTION_UNCONFIRM, n, orderNo,
+                    skuId, reservation.getWarehouseId(), tenantId);
+        }
+    }
+
+    /**
      * 取消订单：释放该订单在该 SKU 的全部锁定，归还可售量。
-     * 待核销→已取消；已取消/已退款幂等返回；已核销/无预占单报错（已核销应走退款）。
+     * 待核销/已撤销核销→已取消；已取消/已退款幂等返回；已核销/无预占单报错（已核销应走退款或撤销核销）。
      */
     @Transactional(rollbackFor = Exception.class)
     public void cancel(String orderNo, Long skuId) {
@@ -162,8 +195,9 @@ public class StockService {
                 || GoodsConstants.RESERVE_REFUNDED.equals(reservation.getStatus())) {
             return;
         }
-        if (!GoodsConstants.RESERVE_PENDING.equals(reservation.getStatus())) {
-            throw BizException.of(GlobalErrorCode.BAD_REQUEST, "预占单当前状态不允许取消，已核销请走退款");
+        if (!GoodsConstants.RESERVE_PENDING.equals(reservation.getStatus())
+                && !GoodsConstants.RESERVE_UNCONFIRMED.equals(reservation.getStatus())) {
+            throw BizException.of(GlobalErrorCode.BAD_REQUEST, "预占单当前状态不允许取消，已核销请走退款或撤销核销");
         }
 
         Stock stock = lockStock(skuId, reservation.getWarehouseId(), tenantId);
@@ -172,7 +206,7 @@ public class StockService {
             throw BizException.of(GlobalErrorCode.BAD_REQUEST, "锁定量不足，无法释放");
         }
         if (reservationRepository.changeStatus(reservation.getId(), tenantId,
-                GoodsConstants.RESERVE_PENDING, GoodsConstants.RESERVE_CANCELLED) == 0) {
+                reservation.getStatus(), GoodsConstants.RESERVE_CANCELLED) == 0) {
             throw BizException.of(GlobalErrorCode.CONFLICT, "预占单状态已变更");
         }
         if (n.signum() > 0) {
@@ -375,6 +409,12 @@ public class StockService {
         requireOrderNo(orderNo);
         return reservationRepository.findByTenantIdAndOrderNoAndSkuId(tenantId, orderNo, skuId)
                 .orElseThrow(() -> BizException.of(GlobalErrorCode.NOT_FOUND, "预占单不存在，不能执行该操作"));
+    }
+
+    /** 可改数量的状态：待核销（首次下单）与已撤销核销（退回未付款）。 */
+    private static boolean isEditableStatus(String status) {
+        return GoodsConstants.RESERVE_PENDING.equals(status)
+                || GoodsConstants.RESERVE_UNCONFIRMED.equals(status);
     }
 
     /** 订单域流水：幂等由预占单状态机保证，流水键用唯一值只做记账。 */

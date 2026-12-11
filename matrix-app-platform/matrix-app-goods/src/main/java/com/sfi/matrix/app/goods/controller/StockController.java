@@ -85,6 +85,15 @@ public class StockController {
         return R.ok();
     }
 
+    /** 撤销核销：已核销订单退回未付款，实物回仓并重新锁定给该订单。 */
+    @PostMapping("/unconfirm")
+    @OperateLog(module = "库存", operation = "撤销核销")
+    @RequirePerm(GoodsConstants.PERM_GOODS_WRITE)
+    public R<Void> unconfirm(@Valid @RequestBody StockOrderDto dto) {
+        stockService.unconfirm(dto.getOrderNo(), dto.getSkuId());
+        return R.ok();
+    }
+
     /** 取消订单：释放该订单在该 SKU 的全部锁定。 */
     @PostMapping("/cancel")
     @OperateLog(module = "库存", operation = "取消锁定")

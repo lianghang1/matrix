@@ -34,7 +34,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 库存服务测试：状态机、两域隔离、归属、差额、退款还原、进销存单据、并发串行化、服务拦截。
+ * 库存服务测试：状态机、两域隔离、归属、差额、退款还原、撤销核销、进销存单据、并发串行化、服务拦截。
  *
  * @author lianghang
  */
@@ -413,6 +413,93 @@ class StockServiceTest {
         // 目标值语义：8 次并发都设 3，最终锁定只能是 3，不能累加成 24
         eq("3", stock().getLockedQty());
         eq("3", reservation("CONC-ORD").get().getQuantity());
+    }
+
+    // ==================== 撤销核销：退回未付款 ====================
+
+    @Test
+    @Order(22)
+    void 撤销核销实物回仓并重新锁定可售不变() {
+        inbound("10");
+        stockService.reserve("ORD-U1", skuId, warehouseId, new BigDecimal("3"));
+        stockService.confirm("ORD-U1", skuId);
+        eq("7", stock().getQuantity());
+        eq("0", stock().getLockedQty());
+        stockService.unconfirm("ORD-U1", skuId);
+        // 回仓 +3 且重新锁定 +3，可售量仍是 7
+        eq("10", stock().getQuantity());
+        eq("3", stock().getLockedQty());
+        assertEquals(GoodsConstants.RESERVE_UNCONFIRMED, reservation("ORD-U1").get().getStatus());
+        eq("3", reservation("ORD-U1").get().getQuantity());
+        // 撤销核销流水记在订单域原仓库
+        List<StockFlow> flows = flowRepository.findByBizDomainAndBizNoOrderByCreateTimeAsc(
+                GoodsConstants.BIZ_DOMAIN_ORDER, "ORD-U1");
+        assertTrue(flows.stream().anyMatch(f -> GoodsConstants.ACTION_UNCONFIRM.equals(f.getAction())
+                && warehouseId.equals(f.getWarehouseId())));
+    }
+
+    @Test
+    @Order(23)
+    void 撤销核销后可再次核销即重新支付() {
+        inbound("10");
+        stockService.reserve("ORD-U2", skuId, warehouseId, new BigDecimal("4"));
+        stockService.confirm("ORD-U2", skuId);
+        stockService.unconfirm("ORD-U2", skuId);
+        eq("10", stock().getQuantity());
+        eq("4", stock().getLockedQty());
+        // 未付款状态改数量
+        stockService.reserve("ORD-U2", skuId, warehouseId, new BigDecimal("5"));
+        eq("5", stock().getLockedQty());
+        // 重新支付核销
+        stockService.confirm("ORD-U2", skuId);
+        eq("5", stock().getQuantity());
+        eq("0", stock().getLockedQty());
+        assertEquals(GoodsConstants.RESERVE_CONFIRMED, reservation("ORD-U2").get().getStatus());
+    }
+
+    @Test
+    @Order(24)
+    void 重复撤销核销幂等() {
+        inbound("10");
+        stockService.reserve("ORD-U3", skuId, warehouseId, new BigDecimal("3"));
+        stockService.confirm("ORD-U3", skuId);
+        stockService.unconfirm("ORD-U3", skuId);
+        stockService.unconfirm("ORD-U3", skuId);
+        eq("10", stock().getQuantity());
+        eq("3", stock().getLockedQty());
+        assertEquals(1, flowRepository.findByBizDomainAndBizNoOrderByCreateTimeAsc(
+                GoodsConstants.BIZ_DOMAIN_ORDER, "ORD-U3").stream()
+                .filter(f -> GoodsConstants.ACTION_UNCONFIRM.equals(f.getAction())).count());
+    }
+
+    @Test
+    @Order(25)
+    void 撤销核销后取消订单释放锁定() {
+        inbound("10");
+        stockService.reserve("ORD-U4", skuId, warehouseId, new BigDecimal("3"));
+        stockService.confirm("ORD-U4", skuId);
+        stockService.unconfirm("ORD-U4", skuId);
+        stockService.cancel("ORD-U4", skuId);
+        eq("10", stock().getQuantity());
+        eq("0", stock().getLockedQty());
+        assertEquals(GoodsConstants.RESERVE_CANCELLED, reservation("ORD-U4").get().getStatus());
+    }
+
+    @Test
+    @Order(26)
+    void 撤销核销乱序报错且与退款语义区分() {
+        inbound("10");
+        // 未核销不能撤销核销
+        stockService.reserve("ORD-U5", skuId, warehouseId, new BigDecimal("3"));
+        assertThrows(BizException.class, () -> stockService.unconfirm("ORD-U5", skuId));
+        // 不存在的单不能撤销核销
+        assertThrows(BizException.class, () -> stockService.unconfirm("NO-SUCH", skuId));
+        // 真退款（订单关闭、货变可售）后不能再撤销核销
+        stockService.confirm("ORD-U5", skuId);
+        stockService.refund("ORD-U5", skuId);
+        assertThrows(BizException.class, () -> stockService.unconfirm("ORD-U5", skuId));
+        eq("10", stock().getQuantity());
+        eq("0", stock().getLockedQty());
     }
 
     private void eq(String expected, BigDecimal actual) {
