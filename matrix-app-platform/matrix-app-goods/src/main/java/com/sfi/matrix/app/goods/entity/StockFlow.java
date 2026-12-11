@@ -24,7 +24,11 @@ public class StockFlow extends TenantLogicDeleteEntity {
     @Column(name = "warehouse_id")
     private Long warehouseId;
 
-    /** 动作：IN/LOCK/UNLOCK/OUTBOUND/RESTORE/ADJUST */
+    /** 业务域：ORDER订单 / INV进销存 */
+    @Column(name = "biz_domain")
+    private String bizDomain;
+
+    /** 动作：IN/OUT/LOCK/UNLOCK/CANCEL/CONFIRM/REFUND/TRANSFER_OUT/TRANSFER_IN/CHECK */
     @Column(name = "action")
     private String action;
 
@@ -57,6 +61,9 @@ public class StockFlow extends TenantLogicDeleteEntity {
 
     public Long getWarehouseId() { return warehouseId; }
     public void setWarehouseId(Long warehouseId) { this.warehouseId = warehouseId; }
+
+    public String getBizDomain() { return bizDomain; }
+    public void setBizDomain(String bizDomain) { this.bizDomain = bizDomain; }
 
     public String getAction() { return action; }
     public void setAction(String action) { this.action = action; }

@@ -1,7 +1,7 @@
 package com.sfi.matrix.app.goods.constant;
 
 /**
- * 商品服务常量：权限码、商品类型、库存动作。
+ * 商品服务常量：权限码、商品类型、库存动作与业务域。
  *
  * @author lianghang
  */
@@ -19,12 +19,34 @@ public final class GoodsConstants {
     public static final String GOODS_TYPE_GOODS = "GOODS";
     public static final String GOODS_TYPE_SERVICE = "SERVICE";
 
+    // ==================== 业务域：订单 / 进销存 ====================
+
+    /** 订单域：锁定按订单号定位预占单，库房与数量在下单时确定。 */
+    public static final String BIZ_DOMAIN_ORDER = "ORDER";
+    /** 进销存域：入/出/调/盘为独立单据，库房与数量由单据明细给出。 */
+    public static final String BIZ_DOMAIN_INV = "INV";
+
     // ==================== 库存动作 ====================
 
     public static final String ACTION_IN = "IN";
+    public static final String ACTION_OUT = "OUT";
     public static final String ACTION_LOCK = "LOCK";
     public static final String ACTION_UNLOCK = "UNLOCK";
-    public static final String ACTION_OUTBOUND = "OUTBOUND";
-    public static final String ACTION_RESTORE = "RESTORE";
-    public static final String ACTION_ADJUST = "ADJUST";
+    public static final String ACTION_CONFIRM = "CONFIRM";
+    public static final String ACTION_CANCEL = "CANCEL";
+    public static final String ACTION_REFUND = "REFUND";
+    public static final String ACTION_TRANSFER_OUT = "TRANSFER_OUT";
+    public static final String ACTION_TRANSFER_IN = "TRANSFER_IN";
+    public static final String ACTION_CHECK = "CHECK";
+
+    // ==================== 预占单状态 ====================
+
+    /** 待核销：下单锁定后处于此状态，可改数量、可核销、可取消。 */
+    public static final String RESERVE_PENDING = "PENDING";
+    /** 已核销：支付后锁定转为真实出库，不可再改数量或取消。 */
+    public static final String RESERVE_CONFIRMED = "CONFIRMED";
+    /** 已取消：订单取消，锁定已归还可售。 */
+    public static final String RESERVE_CANCELLED = "CANCELLED";
+    /** 已退款：已核销的订单退款，实物已还原在库。 */
+    public static final String RESERVE_REFUNDED = "REFUNDED";
 }

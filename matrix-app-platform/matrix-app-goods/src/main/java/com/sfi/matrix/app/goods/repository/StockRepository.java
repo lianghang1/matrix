@@ -3,11 +3,13 @@ package com.sfi.matrix.app.goods.repository;
 import com.sfi.matrix.app.goods.entity.Stock;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import javax.persistence.LockModeType;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
@@ -25,6 +27,14 @@ import java.util.Optional;
 public interface StockRepository extends JpaRepository<Stock, Long>, JpaSpecificationExecutor<Stock> {
 
     Optional<Stock> findBySkuIdAndWarehouseId(Long skuId, Long warehouseId);
+
+    /**
+     * 悲观写锁读取台账：同一 SKU × 仓库 的库存动作在此行上串行。
+     * 所有改库存的入口先取这把锁，再执行条件更新，杜绝并发下的差额重复计算与超卖。
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from Stock s where s.id = :id and s.tenantId = :tenantId and s.deleted = false")
+    Optional<Stock> findForUpdate(@Param("id") Long id, @Param("tenantId") String tenantId);
 
     List<Stock> findBySkuId(Long skuId);
 

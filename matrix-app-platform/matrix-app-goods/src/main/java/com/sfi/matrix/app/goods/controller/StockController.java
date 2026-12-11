@@ -2,11 +2,13 @@ package com.sfi.matrix.app.goods.controller;
 
 import com.sfi.matrix.app.goods.constant.GoodsConstants;
 import com.sfi.matrix.app.goods.dto.StockActionDto;
-import com.sfi.matrix.app.goods.dto.StockOutboundBatchDto;
+import com.sfi.matrix.app.goods.dto.StockConfirmBatchDto;
+import com.sfi.matrix.app.goods.dto.StockOrderDto;
+import com.sfi.matrix.app.goods.dto.StockReserveDto;
+import com.sfi.matrix.app.goods.dto.StockTransferDto;
 import com.sfi.matrix.app.goods.entity.Stock;
 import com.sfi.matrix.app.goods.entity.StockFlow;
-import com.sfi.matrix.app.goods.repository.StockFlowRepository;
-import com.sfi.matrix.app.goods.repository.StockRepository;
+import com.sfi.matrix.app.goods.entity.StockReservation;
 import com.sfi.matrix.app.goods.service.StockService;
 import com.sfi.matrix.boot.core.annotation.OperateLog;
 import com.sfi.matrix.boot.core.result.R;
@@ -26,7 +28,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 库存接口：查询走协议门面，写动作（入库/锁定/解锁/出库/还原/损益）显式端点。
+ * 库存接口：订单域按订单号操作预占单，进销存域按单据明细操作库存。
  *
  * @author lianghang
  */
@@ -36,121 +38,120 @@ import java.util.List;
 public class StockController {
 
     private final StockService stockService;
-    private final StockRepository stockRepository;
-    private final StockFlowRepository flowRepository;
     private final SearchExecutor searchExecutor;
 
-    public StockController(StockService stockService, StockRepository stockRepository,
-                           StockFlowRepository flowRepository, SearchExecutor searchExecutor) {
+    public StockController(StockService stockService, SearchExecutor searchExecutor) {
         this.stockService = stockService;
-        this.stockRepository = stockRepository;
-        this.flowRepository = flowRepository;
         this.searchExecutor = searchExecutor;
     }
 
-    /** 库存台账分页（协议查询）。 */
+    // ==================== 查询 ====================
+
     @GetMapping("/list")
     public R<?> list(HttpServletRequest request) {
         MapBuilder params = MapUtils.flatBuilder(request.getParameterMap());
         return R.ok(searchExecutor.page(Stock.class, params));
     }
 
-    /** 库存流水分页（协议查询）。 */
     @GetMapping("/flow")
     public R<?> flow(HttpServletRequest request) {
         MapBuilder params = MapUtils.flatBuilder(request.getParameterMap());
         return R.ok(searchExecutor.page(StockFlow.class, params));
     }
 
+    @GetMapping("/reservation/list")
+    public R<?> reservationList(HttpServletRequest request) {
+        MapBuilder params = MapUtils.flatBuilder(request.getParameterMap());
+        return R.ok(searchExecutor.page(StockReservation.class, params));
+    }
+
+    // ==================== 订单域：按订单号定位预占单 ====================
+
+    /** 下单或改数量：targetQty 为目标锁定量。 */
+    @PostMapping("/reserve")
+    @OperateLog(module = "库存", operation = "锁定/改量")
+    @RequirePerm(GoodsConstants.PERM_GOODS_WRITE)
+    public R<Void> reserve(@Valid @RequestBody StockReserveDto dto) {
+        stockService.reserve(dto.getOrderNo(), dto.getSkuId(), dto.getWarehouseId(), dto.getTargetQty());
+        return R.ok();
+    }
+
+    /** 结算核销：不传数量与库房，取预占单自身锁定量。 */
+    @PostMapping("/confirm")
+    @OperateLog(module = "库存", operation = "结算核销")
+    @RequirePerm(GoodsConstants.PERM_GOODS_WRITE)
+    public R<Void> confirm(@Valid @RequestBody StockOrderDto dto) {
+        stockService.confirm(dto.getOrderNo(), dto.getSkuId());
+        return R.ok();
+    }
+
+    /** 取消订单：释放该订单在该 SKU 的全部锁定。 */
+    @PostMapping("/cancel")
+    @OperateLog(module = "库存", operation = "取消锁定")
+    @RequirePerm(GoodsConstants.PERM_GOODS_WRITE)
+    public R<Void> cancel(@Valid @RequestBody StockOrderDto dto) {
+        stockService.cancel(dto.getOrderNo(), dto.getSkuId());
+        return R.ok();
+    }
+
+    /** 退款还原：已核销订单退款，货回原仓。 */
+    @PostMapping("/refund")
+    @OperateLog(module = "库存", operation = "退款还原")
+    @RequirePerm(GoodsConstants.PERM_GOODS_WRITE)
+    public R<Void> refund(@Valid @RequestBody StockOrderDto dto) {
+        stockService.refund(dto.getOrderNo(), dto.getSkuId());
+        return R.ok();
+    }
+
+    /** 批量核销：整批一个事务。 */
+    @PostMapping("/confirm-batch")
+    @OperateLog(module = "库存", operation = "批量核销")
+    @RequirePerm(GoodsConstants.PERM_GOODS_WRITE)
+    public R<Void> confirmBatch(@Valid @RequestBody StockConfirmBatchDto dto) {
+        List<StockService.ConfirmItem> items = new ArrayList<>();
+        for (StockConfirmBatchDto.Item item : dto.getItems()) {
+            items.add(new StockService.ConfirmItem(item.getOrderNo(), item.getSkuId()));
+        }
+        stockService.confirmBatch(items);
+        return R.ok();
+    }
+
+    // ==================== 进销存域：独立单据 ====================
+
+    /** 入库单。 */
     @PostMapping("/inbound")
-    @OperateLog(module = "库存", operation = "入库")
+    @OperateLog(module = "库存", operation = "入库单")
     @RequirePerm(GoodsConstants.PERM_GOODS_WRITE)
     public R<Void> inbound(@Valid @RequestBody StockActionDto dto) {
-        stockService.inbound(dto.getSkuId(), dto.getWarehouseId(), dto.getQuantity(),
-                dto.getBizNo(), idem(dto, "in"));
+        stockService.inbound(dto.getBizNo(), dto.getSkuId(), dto.getWarehouseId(), dto.getQuantity());
         return R.ok();
     }
 
-    @PostMapping("/lock")
-    @OperateLog(module = "库存", operation = "锁定")
-    @RequirePerm(GoodsConstants.PERM_GOODS_WRITE)
-    public R<Void> lock(@Valid @RequestBody StockActionDto dto) {
-        stockService.lock(dto.getSkuId(), dto.getWarehouseId(), dto.getQuantity(),
-                dto.getBizNo(), idem(dto, "lock"));
-        return R.ok();
-    }
-
-    @PostMapping("/unlock")
-    @OperateLog(module = "库存", operation = "解锁")
-    @RequirePerm(GoodsConstants.PERM_GOODS_WRITE)
-    public R<Void> unlock(@Valid @RequestBody StockActionDto dto) {
-        stockService.unlock(dto.getSkuId(), dto.getWarehouseId(), dto.getQuantity(),
-                dto.getBizNo(), idem(dto, "unlock"));
-        return R.ok();
-    }
-
+    /** 出库单：只扣可售量，不碰订单锁定。 */
     @PostMapping("/outbound")
-    @OperateLog(module = "库存", operation = "结算出库")
+    @OperateLog(module = "库存", operation = "出库单")
     @RequirePerm(GoodsConstants.PERM_GOODS_WRITE)
     public R<Void> outbound(@Valid @RequestBody StockActionDto dto) {
-        stockService.outbound(dto.getSkuId(), dto.getWarehouseId(), dto.getQuantity(),
-                dto.getBizNo(), idem(dto, "out"));
+        stockService.outbound(dto.getBizNo(), dto.getSkuId(), dto.getWarehouseId(), dto.getQuantity());
         return R.ok();
     }
 
-    @PostMapping("/outbound-direct")
-    @OperateLog(module = "库存", operation = "手动发货")
+    /** 调拨单：源仓出、目标仓入。 */
+    @PostMapping("/transfer")
+    @OperateLog(module = "库存", operation = "调拨单")
     @RequirePerm(GoodsConstants.PERM_GOODS_WRITE)
-    public R<Void> outboundDirect(@Valid @RequestBody StockActionDto dto) {
-        stockService.outboundDirect(dto.getSkuId(), dto.getWarehouseId(), dto.getQuantity(),
-                dto.getBizNo(), idem(dto, "outdirect"));
+    public R<Void> transfer(@Valid @RequestBody StockTransferDto dto) {
+        stockService.transfer(dto.getBizNo(), dto.getSkuId(),
+                dto.getFromWarehouseId(), dto.getToWarehouseId(), dto.getQuantity());
         return R.ok();
     }
 
-    @PostMapping("/restore")
-    @OperateLog(module = "库存", operation = "退货还原")
+    /** 盘点单：quantity 传实盘数量。 */
+    @PostMapping("/check")
+    @OperateLog(module = "库存", operation = "盘点单")
     @RequirePerm(GoodsConstants.PERM_GOODS_WRITE)
-    public R<Void> restore(@Valid @RequestBody StockActionDto dto) {
-        stockService.restore(dto.getSkuId(), dto.getWarehouseId(), dto.getQuantity(),
-                dto.getBizNo(), idem(dto, "restore"));
+    public R<Void> check(@Valid @RequestBody StockActionDto dto) {
+        stockService.check(dto.getBizNo(), dto.getSkuId(), dto.getWarehouseId(), dto.getQuantity());
         return R.ok();
-    }
-
-    @PostMapping("/adjust")
-    @OperateLog(module = "库存", operation = "损益调整")
-    @RequirePerm(GoodsConstants.PERM_GOODS_WRITE)
-    public R<Void> adjust(@Valid @RequestBody StockActionDto dto) {
-        stockService.adjust(dto.getSkuId(), dto.getWarehouseId(), dto.getQuantity(),
-                dto.getBizNo(), idem(dto, "adjust"));
-        return R.ok();
-    }
-
-    /** 批量核销出库（供订单结算调用，按 SKU 排序防死锁）。 */
-    @PostMapping("/outbound-batch")
-    @OperateLog(module = "库存", operation = "批量出库")
-    @RequirePerm(GoodsConstants.PERM_GOODS_WRITE)
-    public R<Void> outboundBatch(@Valid @RequestBody StockOutboundBatchDto dto) {
-        List<StockService.OutboundItem> items = new ArrayList<>();
-        for (StockOutboundBatchDto.Item item : dto.getItems()) {
-            String key = item.getIdemKey() != null && !item.getIdemKey().isEmpty()
-                    ? item.getIdemKey()
-                    : buildIdem(item.getBizNo(), "out", item.getSkuId());
-            items.add(new StockService.OutboundItem(item.getSkuId(), item.getWarehouseId(),
-                    item.getQuantity(), item.getBizNo(), key));
-        }
-        stockService.outboundBatch(items);
-        return R.ok();
-    }
-
-    /** 幂等键：显式传入优先，否则按 bizNo + 动作 + sku 生成。 */
-    private static String idem(StockActionDto dto, String action) {
-        if (dto.getIdemKey() != null && !dto.getIdemKey().isEmpty()) {
-            return dto.getIdemKey();
-        }
-        return buildIdem(dto.getBizNo(), action, dto.getSkuId());
-    }
-
-    private static String buildIdem(String bizNo, String action, Long skuId) {
-        return (bizNo == null || bizNo.isEmpty() ? "AUTO" : bizNo) + ":" + action + ":" + skuId;
     }
 }

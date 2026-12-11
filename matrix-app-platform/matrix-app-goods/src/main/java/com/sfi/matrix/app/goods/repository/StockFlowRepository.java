@@ -20,5 +20,10 @@ public interface StockFlowRepository extends JpaRepository<StockFlow, Long>, Jpa
 
     List<StockFlow> findByBizNoOrderByCreateTimeAsc(String bizNo);
 
+    /** 按业务域 + 单号追溯流水，订单与进销存的流水互不混显。 */
+    List<StockFlow> findByBizDomainAndBizNoOrderByCreateTimeAsc(String bizDomain, String bizNo);
+
     List<StockFlow> findBySkuIdOrderByCreateTimeAsc(Long skuId);
+
+    long countByTenantIdAndBizNoAndSkuId(String tenantId, String bizNo, Long skuId);
 }

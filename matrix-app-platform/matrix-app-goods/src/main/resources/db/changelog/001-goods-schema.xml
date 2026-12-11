@@ -188,10 +188,11 @@
             <column name="tenant_id" type="VARCHAR(64)" remarks="租户ID"/>
             <column name="sku_id" type="BIGINT" remarks="SKU ID"/>
             <column name="warehouse_id" type="BIGINT" remarks="仓库ID"/>
-            <column name="action" type="VARCHAR(16)" remarks="动作IN/LOCK/UNLOCK/OUTBOUND/RESTORE/ADJUST"/>
+            <column name="action" type="VARCHAR(16)" remarks="动作IN/OUT/LOCK/UNLOCK/CANCEL/CONFIRM/REFUND/TRANSFER_OUT/TRANSFER_IN/CHECK"/>
             <column name="change_qty" type="DECIMAL(12,2)" remarks="变动量"/>
             <column name="after_quantity" type="DECIMAL(12,2)" remarks="变动后在库量快照"/>
             <column name="after_locked_qty" type="DECIMAL(12,2)" remarks="变动后锁定量快照"/>
+            <column name="biz_domain" type="VARCHAR(16)" remarks="业务域：ORDER订单/INV进销存"/>
             <column name="biz_no" type="VARCHAR(64)" remarks="业务单号（追溯用，可重复）"/>
             <column name="idem_key" type="VARCHAR(128)" remarks="操作幂等键（唯一）"/>
             <column name="remark" type="VARCHAR(255)" remarks="备注"/>
@@ -207,6 +208,33 @@
         <createIndex tableName="go_stock_flow" indexName="idx_go_flow_biz">
             <column name="tenant_id"/>
             <column name="biz_no"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 库存预占单：一张订单一个 SKU 一条，记录当前锁定数量与核销状态 -->
+    <changeSet id="goods-001-reservation" author="lianghang">
+        <createTable tableName="go_stock_reservation" remarks="库存预占单">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_go_stock_reservation"/>
+            </column>
+            <column name="tenant_id" type="VARCHAR(64)" remarks="租户ID"/>
+            <column name="order_no" type="VARCHAR(64)" remarks="订单号"/>
+            <column name="sku_id" type="BIGINT" remarks="SKU ID"/>
+            <column name="warehouse_id" type="BIGINT" remarks="仓库ID"/>
+            <column name="quantity" type="DECIMAL(12,2)" remarks="当前锁定数量"/>
+            <column name="rev" type="INT" defaultValueNumeric="0" remarks="修订号，每次数量变更自增，用于乐观并发控制"/>
+            <column name="status" type="VARCHAR(16)" remarks="状态：PENDING待核销/CONFIRMED已核销/CANCELLED已取消/REFUNDED已退款"/>
+            <column name="create_time" type="DATETIME"><constraints nullable="false"/></column>
+            <column name="update_time" type="DATETIME"/>
+            <column name="create_by" type="VARCHAR(64)"/>
+            <column name="update_by" type="VARCHAR(64)"/>
+        </createTable>
+        <addUniqueConstraint tableName="go_stock_reservation"
+                             columnNames="tenant_id, order_no, sku_id"
+                             constraintName="uk_go_reservation_order_sku"/>
+        <createIndex tableName="go_stock_reservation" indexName="idx_go_reservation_sku_status">
+            <column name="sku_id"/>
+            <column name="status"/>
         </createIndex>
     </changeSet>
 
