@@ -19,6 +19,20 @@ public final class GoodsConstants {
     public static final String GOODS_TYPE_GOODS = "GOODS";
     public static final String GOODS_TYPE_SERVICE = "SERVICE";
 
+    // ==================== 内容块展示位置 ====================
+
+    /** 轮播图：商品主图轮播区 */
+    public static final String BLOCK_SCENE_GALLERY = "GALLERY";
+    /** 信息介绍：详情页图文正文区 */
+    public static final String BLOCK_SCENE_DETAIL = "DETAIL";
+
+    // ==================== 内容块类型 ====================
+
+    public static final String BLOCK_TYPE_IMAGE = "IMAGE";
+    public static final String BLOCK_TYPE_VIDEO = "VIDEO";
+    public static final String BLOCK_TYPE_TEXT = "TEXT";
+    public static final String BLOCK_TYPE_HTML = "HTML";
+
     // ==================== 业务域：订单 / 进销存 ====================
 
     /** 订单域：锁定按订单号定位预占单，库房与数量在下单时确定。 */

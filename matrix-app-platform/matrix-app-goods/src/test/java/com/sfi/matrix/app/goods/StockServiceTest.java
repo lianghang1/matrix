@@ -17,6 +17,7 @@ import org.springframework.boot.SpringBootConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.FilterType;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
@@ -51,6 +52,10 @@ class StockServiceTest {
     @EntityScan(basePackages = "com.sfi.matrix.app.goods")
     @EnableJpaRepositories(basePackages = "com.sfi.matrix.app.goods")
     static class TestApp {
+        @Bean
+        com.sfi.matrix.app.support.service.file.FileService fileService() {
+            return org.mockito.Mockito.mock(com.sfi.matrix.app.support.service.file.FileService.class);
+        }
     }
 
     private static final String TENANT = "T-GOODS-TEST";

@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 public class GoodsSaveDto {
     private Long id;
     private String goodsType;
+    private Long coverFileId;
     @NotBlank(message = "商品编码不能为空")
     private String goodsCode;
     @NotBlank(message = "商品名称不能为空")
@@ -29,6 +30,8 @@ public class GoodsSaveDto {
     public void setId(Long id) { this.id = id; }
     public String getGoodsType() { return goodsType; }
     public void setGoodsType(String goodsType) { this.goodsType = goodsType; }
+    public Long getCoverFileId() { return coverFileId; }
+    public void setCoverFileId(Long coverFileId) { this.coverFileId = coverFileId; }
     public String getGoodsCode() { return goodsCode; }
     public void setGoodsCode(String goodsCode) { this.goodsCode = goodsCode; }
     public String getGoodsName() { return goodsName; }

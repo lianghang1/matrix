@@ -32,6 +32,13 @@
             <version>${project.version}</version>
         </dependency>
 
+        <!-- 文件服务：内容块 fileId 转可访问 URL -->
+        <dependency>
+            <groupId>com.sfi.matrix.app</groupId>
+            <artifactId>matrix-app-support</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>

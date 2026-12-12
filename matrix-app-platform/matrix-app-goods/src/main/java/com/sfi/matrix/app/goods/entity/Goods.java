@@ -19,6 +19,10 @@ public class Goods extends TenantLogicDeleteEntity {
     @Column(name = "goods_type")
     private String goodsType;
 
+    /** 封面文件服务 id（读取时转可访问地址） */
+    @Column(name = "cover_file_id")
+    private Long coverFileId;
+
     /** 商品编码，租户内唯一 */
     @Column(name = "goods_code")
     private String goodsCode;
@@ -65,6 +69,9 @@ public class Goods extends TenantLogicDeleteEntity {
 
     public String getGoodsType() { return goodsType; }
     public void setGoodsType(String goodsType) { this.goodsType = goodsType; }
+
+    public Long getCoverFileId() { return coverFileId; }
+    public void setCoverFileId(Long coverFileId) { this.coverFileId = coverFileId; }
 
     public String getGoodsCode() { return goodsCode; }
     public void setGoodsCode(String goodsCode) { this.goodsCode = goodsCode; }

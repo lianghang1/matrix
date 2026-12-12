@@ -36,6 +36,7 @@
                 <constraints primaryKey="true" nullable="false" primaryKeyName="pk_go_goods"/>
             </column>
             <column name="tenant_id" type="VARCHAR(64)" remarks="租户ID"/>
+            <column name="cover_file_id" type="BIGINT" remarks="封面文件服务id（读取时转可访问地址）"/>
             <column name="goods_type" type="VARCHAR(16)" remarks="GOODS商品/SERVICE服务"/>
             <column name="goods_code" type="VARCHAR(64)" remarks="商品编码"/>
             <column name="goods_name" type="VARCHAR(128)" remarks="商品名称"/>
@@ -60,6 +61,31 @@
         <createIndex tableName="go_goods" indexName="idx_go_goods_tenant_type">
             <column name="tenant_id"/>
             <column name="goods_type"/>
+        </createIndex>
+    </changeSet>
+
+    <!-- 商品内容块：scene 区分轮播图/信息介绍，type 区分正文形态，content 存对应结构的 JSON -->
+    <changeSet id="goods-001-block" author="lianghang">
+        <createTable tableName="go_goods_block" remarks="商品内容块">
+            <column name="id" type="BIGINT">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_go_goods_block"/>
+            </column>
+            <column name="tenant_id" type="VARCHAR(64)" remarks="租户ID"/>
+            <column name="goods_id" type="BIGINT" remarks="商品/服务ID"/>
+            <column name="scene" type="VARCHAR(16)" remarks="展示位置：GALLERY轮播图/DETAIL信息介绍"/>
+            <column name="type" type="VARCHAR(16)" remarks="内容类型：IMAGE/VIDEO/TEXT/HTML"/>
+            <column name="content" type="CLOB" remarks="正文JSON，结构由type决定"/>
+            <column name="sort_no" type="INT" remarks="排序号"/>
+            <column name="create_time" type="DATETIME"><constraints nullable="false"/></column>
+            <column name="update_time" type="DATETIME"/>
+            <column name="create_by" type="VARCHAR(64)"/>
+            <column name="update_by" type="VARCHAR(64)"/>
+            <column name="deleted" type="BOOLEAN" defaultValueBoolean="false"><constraints nullable="false"/></column>
+        </createTable>
+        <createIndex tableName="go_goods_block" indexName="idx_go_block_goods_scene">
+            <column name="goods_id"/>
+            <column name="scene"/>
+            <column name="sort_no"/>
         </createIndex>
     </changeSet>
 
