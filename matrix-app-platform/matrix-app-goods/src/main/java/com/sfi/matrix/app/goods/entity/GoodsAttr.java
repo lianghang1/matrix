@@ -8,8 +8,7 @@ import javax.persistence.Table;
 
 /**
  * 商品/服务属性参数：属性名+属性值，仅展示不参与 SKU。
- * 服务的扩展属性即存本表（不用 JSON），商品的基本参数也存这里。
- * 参照 litemall attribute / mall productAttribute 的「基本属性」。
+ * 服务的扩展属性即存本表，商品的基本参数也存这里。
  *
  * @author lianghang
  */

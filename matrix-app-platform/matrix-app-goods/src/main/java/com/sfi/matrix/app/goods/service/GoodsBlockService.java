@@ -51,21 +51,37 @@ public class GoodsBlockService extends BaseService<GoodsBlock> {
     /** 保存内容块：校验 scene/type，按 type 归一化正文后入库。 */
     @Transactional(rollbackFor = Exception.class)
     public GoodsBlock saveDto(GoodsBlockSaveDto dto) {
+        return blockRepository.save(buildEntity(dto));
+    }
+
+    /** 按商品全量替换内容块：先逻辑删除旧块，再写入本次提交的全部块。 */
+    @Transactional(rollbackFor = Exception.class)
+    public void replaceByGoods(Long goodsId, List<GoodsBlockSaveDto> dtos) {
+        for (GoodsBlock old : blockRepository.findByGoodsIdOrderBySceneAscSortNoAsc(goodsId)) {
+            delete(old.getId());
+        }
+        if (dtos != null) {
+            for (GoodsBlockSaveDto dto : dtos) {
+                dto.setGoodsId(goodsId);
+                blockRepository.save(buildEntity(dto));
+            }
+        }
+    }
+
+    /** DTO → 实体：校验并归一化正文，goodsId/租户以服务端为准。 */
+    private GoodsBlock buildEntity(GoodsBlockSaveDto dto) {
         checkScene(dto.getScene());
         checkType(dto.getType());
-
         GoodsBlockContent content = parseContent(dto.getType(), dto.getContent());
-        String json = normalizeForStorage(content);
-
         GoodsBlock block = new GoodsBlock();
         block.setId(dto.getId());
         block.setTenantId(LoginContext.currentTenantId());
         block.setGoodsId(dto.getGoodsId());
         block.setScene(dto.getScene());
         block.setType(dto.getType());
-        block.setContent(json);
+        block.setContent(normalizeForStorage(content));
         block.setSortNo(dto.getSortNo() == null ? 0 : dto.getSortNo());
-        return blockRepository.save(block);
+        return block;
     }
 
     /** 按商品查全部内容块（还原正文并注入地址）。 */

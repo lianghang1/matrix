@@ -8,7 +8,7 @@ import javax.persistence.Table;
 
 /**
  * 商品 SKU：规格组合 + 条码 + 价格 + 图片，库存挂 SKU。
- * 参照 litemall goods_product / mall sku_stock；规格组合由前端笛卡尔积生成，后端只保存。
+ * 规格组合由前端笛卡尔积生成，后端只保存。
  *
  * @author lianghang
  */

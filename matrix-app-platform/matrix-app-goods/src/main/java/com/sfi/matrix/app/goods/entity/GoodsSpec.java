@@ -8,7 +8,6 @@ import javax.persistence.Table;
 
 /**
  * 商品销售规格项：规格名+规格值，仅实物商品有，用于生成 SKU 组合。
- * 参照 litemall specification：规格生成后不可编辑（仅改图片），避免打断 SKU 与历史订单对应。
  *
  * @author lianghang
  */
